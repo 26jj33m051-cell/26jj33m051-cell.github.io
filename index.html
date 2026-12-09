@@ -3,233 +3,192 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>그린 매치 - 지구를 위한 퍼즐</title>
+<title>리사이클 러시 - 분리수거 타이밍 게임</title>
 <style>
-:root{color-scheme:dark;--mint:#8bffd4;--gold:#ffdf81;--panel:#102b3c}
+:root{color-scheme:dark;--mint:#9dffd8;--gold:#ffdf83}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0,#246071 0,#102d43 48%,#071724 100%);color:#f4ffff;font-family:system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
-.wrap{width:min(1120px,100%);margin:auto;padding:18px}
-header{display:flex;justify-content:space-between;align-items:end;gap:14px;margin-bottom:15px}
-h1{margin:0;color:var(--mint);font-size:clamp(28px,5vw,48px);letter-spacing:1px;text-shadow:0 0 22px #58f0c555}
-header p{margin:4px 0 0;color:#b5d7df;font-size:13px}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0,#23576a 0,#102d42 50%,#071724 100%);color:#f5ffff;font-family:system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.wrap{width:min(1060px,100%);margin:auto;padding:18px}
+header{display:flex;justify-content:space-between;align-items:end;gap:14px;margin-bottom:14px}
+h1{margin:0;color:var(--mint);font-size:clamp(28px,5vw,47px);letter-spacing:1px;text-shadow:0 0 23px #6bffc855}
+header p{margin:4px 0 0;color:#b9dbe2;font-size:13px}
 .stats{display:flex;gap:7px;flex-wrap:wrap}
-.stat{min-width:80px;padding:8px 11px;text-align:center;border:1px solid #376279;border-radius:12px;background:#0d2939e8}
+.stat{min-width:78px;padding:8px 10px;border:1px solid #39667a;border-radius:12px;background:#0d2939e8;text-align:center}
 .stat small{display:block;color:#a8cad3;font-size:10px}.stat b{font-size:18px}
-.layout{display:grid;grid-template-columns:minmax(0,1fr) 285px;gap:14px;align-items:start}
-.board-card,.card{border:1px solid #356075;border-radius:17px;background:#0c2637eF;box-shadow:0 16px 40px #03131c77}
-.board-card{padding:15px}
-.board-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;color:#c4e3e5;font-size:13px}
-.board-top strong{color:var(--gold)}
-.board{width:min(100%,560px);margin:auto;display:grid;grid-template-columns:repeat(8,1fr);gap:5px;padding:8px;border:1px solid #4f8391;border-radius:16px;background:linear-gradient(145deg,#16465a,#0c3047);box-shadow:inset 0 0 35px #061724}
-.tile{aspect-ratio:1;min-width:0;padding:0;border:1px solid #ffffff20;border-radius:11px;background:linear-gradient(145deg,#28586b,#1a4057);color:white;font-size:clamp(19px,4vw,36px);cursor:pointer;text-shadow:0 2px 6px #00131c88;transition:transform .12s,filter .12s,background .12s;box-shadow:0 3px 0 #092638}
-.tile:hover{filter:brightness(1.25);transform:translateY(-2px)}
-.tile.selected{transform:scale(1.09);border:2px solid #fff3a5;background:linear-gradient(145deg,#559b89,#28788b);box-shadow:0 0 16px #a5ffe9aa;z-index:1}
-.tile.match{animation:match .25s ease-in-out}
-.tile.empty{visibility:hidden}
-@keyframes match{50%{transform:scale(1.28);filter:brightness(1.8)}}
-.hint{margin:11px 2px 0;text-align:center;color:#b7d6df;font-size:12px}
-.side{display:flex;flex-direction:column;gap:11px}
-.card{padding:14px}
-.card h2{margin:0 0 9px;color:var(--mint);font-size:15px}
-.mission{padding:12px;border:1px solid #426b67;border-radius:13px;background:linear-gradient(135deg,#174548,#173850);line-height:1.55}
-.mission b{color:var(--gold)}
-.progress{height:10px;margin-top:10px;border-radius:99px;background:#1f4250;overflow:hidden}
-.progress i{display:block;width:0;height:100%;border-radius:99px;background:linear-gradient(90deg,#56e5af,#fff08c);transition:width .25s}
-.pieces{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
-.piece{padding:8px 4px;border:1px solid #31576a;border-radius:11px;background:#153749;text-align:center;color:#cfe6e9;font-size:12px}
-.piece span{display:block;font-size:23px}
-.button{width:100%;padding:10px;border:1px solid #528579;border-radius:11px;background:#174b4d;color:#eafff6;font-weight:bold;cursor:pointer}
-.button:hover{background:#216461}
-.overlay{position:fixed;inset:0;z-index:5;display:grid;place-items:center;padding:20px;background:#041522cf;backdrop-filter:blur(7px)}
+.game{position:relative;overflow:hidden;border:2px solid #43869a;border-radius:19px;background:#0c344b;box-shadow:0 18px 55px #00131eaa}
+canvas{display:block;width:100%;height:auto}
+.overlay{position:absolute;inset:0;z-index:3;display:grid;place-items:center;padding:20px;text-align:center;background:#041727c9;backdrop-filter:blur(6px)}
 .overlay.hidden{display:none}
-.dialog{width:min(490px,100%);padding:27px;border:1px solid #5a9889;border-radius:21px;background:linear-gradient(145deg,#123b49,#102338);text-align:center;box-shadow:0 22px 80px #0009}
-.dialog h2{margin:0;color:#b4ffdb;font-size:clamp(28px,6vw,42px)}
-.dialog p{color:#d0e7e8;line-height:1.7}
-.start{padding:13px 30px;border:0;border-radius:99px;background:linear-gradient(100deg,#74f0bf,#e3f589);color:#0a302c;font-size:16px;font-weight:900;cursor:pointer;box-shadow:0 8px 25px #77f2c044}
-.toast{position:fixed;left:50%;bottom:22px;z-index:6;transform:translate(-50%,15px);opacity:0;padding:10px 17px;border:1px solid #aaffdf;border-radius:99px;background:#0c2938ee;color:white;font-weight:bold;transition:.2s;pointer-events:none}
+.panel{max-width:530px}.panel h2{margin:0;color:#b9ffe1;font-size:clamp(28px,5vw,42px)}.panel p{color:#d5edf3;line-height:1.7}
+.start{padding:13px 30px;border:0;border-radius:99px;background:linear-gradient(100deg,#59edbf,#a5f1a4);color:#063128;font-size:16px;font-weight:900;cursor:pointer;box-shadow:0 8px 27px #5bf2dd44}
+.bottom{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;margin-top:12px}
+.bins{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.bin{position:relative;min-height:88px;padding:9px 5px;border:1px solid #467286;border-radius:14px;background:linear-gradient(160deg,#154359,#102f43);color:#f3ffff;font-weight:bold;cursor:pointer;transition:transform .12s,border-color .12s,filter .12s;touch-action:manipulation}
+.bin:hover{transform:translateY(-3px);border-color:#b1ffe5;filter:brightness(1.15)}
+.bin:active{transform:scale(.97)}
+.bin span{display:block;font-size:27px}.bin small{display:block;margin-top:3px;color:#bfdae0;font-size:12px}
+.bin em{position:absolute;right:7px;top:5px;color:#a1c8d2;font-size:10px;font-style:normal}
+.help{max-width:205px;color:#c1dce3;font-size:12px;line-height:1.5}
+.help b{color:var(--gold)}
+.toast{position:fixed;left:50%;bottom:22px;z-index:5;transform:translate(-50%,14px);opacity:0;padding:10px 17px;border:1px solid #b1ffe5;border-radius:99px;background:#092939ee;color:#fff;font-weight:bold;transition:.2s;pointer-events:none;white-space:nowrap}
 .toast.show{opacity:1;transform:translate(-50%,0)}
-@media(max-width:820px){.wrap{padding:11px}.layout{grid-template-columns:1fr}.side{display:grid;grid-template-columns:1fr 1fr}.side .card:last-child{grid-column:1/-1}.stats{margin-top:10px}header{display:block}}
-@media(max-width:520px){.side{display:flex}.stat{flex:1;min-width:62px;padding:7px 5px}.stat b{font-size:16px}.board-card{padding:8px}.board{gap:3px;padding:5px}.tile{border-radius:8px}}
+@media(max-width:700px){.wrap{padding:10px}header{display:block}.stats{margin-top:10px}.stat{flex:1;min-width:59px;padding:7px 4px}.stat b{font-size:16px}.bottom{grid-template-columns:1fr}.help{max-width:none;text-align:center;grid-row:1}.bin{min-height:76px}.bin span{font-size:24px}}
 </style>
 </head>
 <body>
 <main class="wrap">
   <header>
-    <div><h1>그린 매치</h1><p>SDGs 퍼즐 챌린지 · 세 개를 맞춰 지구를 깨끗하게!</p></div>
+    <div><h1>리사이클 러시</h1><p>SDGs 12 · 제한 시간 안에 쓰레기를 척척 분리수거!</p></div>
     <div class="stats">
-      <div class="stat"><small>스테이지</small><b id="stage">1</b></div>
-      <div class="stat"><small>점수</small><b id="score">0</b></div>
-      <div class="stat"><small>최고 점수</small><b id="best">0</b></div>
-      <div class="stat"><small>남은 횟수</small><b id="moves">24</b></div>
+      <div class="stat"><small>점수</small><b id="score">0000</b></div>
+      <div class="stat"><small>최고 기록</small><b id="best">0000</b></div>
+      <div class="stat"><small>콤보</small><b id="combo">x0</b></div>
+      <div class="stat"><small>남은 시간</small><b id="time">60</b></div>
+      <div class="stat"><small>실수</small><b id="mistakes">♡♡♡</b></div>
     </div>
   </header>
-  <div class="layout">
-    <section class="board-card">
-      <div class="board-top"><span>이번 목표 <strong id="target">1,800</strong>점</span><span id="combo">연쇄 콤보 x1</span></div>
-      <div class="board" id="board" aria-label="매치 3 퍼즐 게임판"></div>
-      <p class="hint">인접한 타일 두 개를 눌러 바꾸세요 · 3개 이상 맞추면 점수 획득!</p>
-    </section>
-    <aside class="side">
-      <section class="card">
-        <h2>이번 지구 미션</h2>
-        <div class="mission"><b id="missionTitle">플라스틱 줄이기</b><br><span id="missionText">🧴 플라스틱 타일을 8개 모아 지구를 도와주세요.</span>
-          <div class="progress"><i id="missionBar"></i></div>
-        </div>
-      </section>
-      <section class="card">
-        <h2>매치 가능한 자원</h2>
-        <div class="pieces">
-          <div class="piece"><span>🧴</span>재활용</div><div class="piece"><span>🌳</span>숲</div><div class="piece"><span>☀️</span>청정 에너지</div>
-          <div class="piece"><span>💧</span>깨끗한 물</div><div class="piece"><span>🐝</span>생태계</div><div class="piece"><span>🌾</span>식량</div>
-        </div>
-      </section>
-      <section class="card">
-        <h2>플레이 팁</h2>
-        <p style="margin:0;color:#c3dce2;font-size:13px;line-height:1.6">4개 이상을 한 번에 맞추면 주변까지 정화하는 <b style="color:#ffdf81">에코 폭발!</b><br>연속 매치로 콤보를 쌓고 목표 점수를 넘겨 다음 스테이지로 가세요.</p>
-        <button class="button" id="newGame" style="margin-top:12px">↻ 처음부터 다시</button>
-      </section>
-    </aside>
+  <section class="game">
+    <canvas id="belt" width="900" height="510" aria-label="쓰레기를 알맞은 분리수거 통에 넣는 타이밍 게임"></canvas>
+    <div class="overlay" id="overlay"><div class="panel">
+      <h2 id="title">분리수거 챔피언에 도전!</h2>
+      <p id="message">쓰레기가 초록 구간에 도착하면 맞는 분리수거 통을 눌러요.<br>완벽한 타이밍으로 콤보를 이어가고 최고 점수에 도전하세요!</p>
+      <button class="start" id="start">게임 시작</button>
+      <p style="font-size:12px">키보드: 1 종이 · 2 플라스틱 · 3 캔 · 4 유리</p>
+    </div></div>
+  </section>
+  <div class="bottom">
+    <div class="bins">
+      <button class="bin" data-type="paper"><em>1</em><span>📄</span><small>종이</small></button>
+      <button class="bin" data-type="plastic"><em>2</em><span>🧴</span><small>플라스틱</small></button>
+      <button class="bin" data-type="can"><em>3</em><span>🥫</span><small>캔</small></button>
+      <button class="bin" data-type="glass"><em>4</em><span>🍾</span><small>유리</small></button>
+    </div>
+    <div class="help"><b>초록 구간에서 분류!</b><br>너무 일찍 누르면 기다려야 해요. 놓치거나 틀리면 실수 +1</div>
   </div>
 </main>
-<div class="overlay" id="overlay"><div class="dialog">
-  <h2 id="dialogTitle">지구를 위한 한 판!</h2>
-  <p id="dialogText">같은 자원을 세 개 이상 맞추는 매치-3 퍼즐이에요.<br>연쇄 매치와 4개 매치로 점수를 크게 올리세요!</p>
-  <button class="start" id="dialogButton">게임 시작</button>
-</div></div>
 <div class="toast" id="toast"></div>
 <script>
 (()=>{
-const SIZE=8,types=['🧴','🌳','☀️','💧','🐝','🌾'];
-const boardEl=document.getElementById('board'),overlay=document.getElementById('overlay');
-let grid=[],selected=-1,busy=false,stage=1,score=0,best=0,moves=24,plastic=0,streak=0,goalPlastic=8;
-try{best=Number(localStorage.getItem('greenMatchBest')||0)}catch(e){best=0}
+const canvas=document.getElementById('belt'),ctx=canvas.getContext('2d'),W=900,H=510;
+const kinds=[
+  {id:'paper',emoji:'📦',name:'종이 상자',bin:'종이'},
+  {id:'paper',emoji:'📰',name:'신문지',bin:'종이'},
+  {id:'plastic',emoji:'🧴',name:'플라스틱 병',bin:'플라스틱'},
+  {id:'plastic',emoji:'🥤',name:'일회용 컵',bin:'플라스틱'},
+  {id:'can',emoji:'🥫',name:'음료 캔',bin:'캔'},
+  {id:'can',emoji:'🥤',name:'알루미늄 캔',bin:'캔'},
+  {id:'glass',emoji:'🍾',name:'유리병',bin:'유리'},
+  {id:'glass',emoji:'🫙',name:'유리 용기',bin:'유리'}
+];
+let active=null,score=0,best=0,combo=0,mistakes=0,time=60,running=false,elapsed=0,speed=155,last=0,spawnTimer=0,timer=null,particles=[],flash=0,toastTimer=null;
+try{best=Number(localStorage.getItem('recycleRushBest')||0)}catch(e){best=0}
 const $=id=>document.getElementById(id);
-function hasMatchAt(g,r,c){
-  const t=g[r][c];if(t===null)return false;
-  return(c>=2&&g[r][c-1]===t&&g[r][c-2]===t)||(r>=2&&g[r-1][c]===t&&g[r-2][c]===t);
+function updateHud(){
+  $('score').textContent=String(score).padStart(4,'0');$('best').textContent=String(best).padStart(4,'0');
+  $('combo').textContent='x'+combo;$('time').textContent=time;
+  $('mistakes').textContent='♥'.repeat(3-mistakes)+'♡'.repeat(mistakes);
 }
-function matches(g){
-  const set=new Set();
-  for(let r=0;r<SIZE;r++)for(let c=0;c<SIZE;c++){
-    const t=g[r][c];if(t===null)continue;
-    let end=c+1;while(end<SIZE&&g[r][end]===t)end++;
-    if(end-c>=3)for(let x=c;x<end;x++)set.add(r*SIZE+x);
-    end=r+1;while(end<SIZE&&g[end][c]===t)end++;
-    if(end-r>=3)for(let y=r;y<end;y++)set.add(y*SIZE+c);
-  }
-  return set;
-}
-function possible(g){
-  for(let r=0;r<SIZE;r++)for(let c=0;c<SIZE;c++){
-    for(const [dr,dc] of [[1,0],[0,1]]){
-      const y=r+dr,x=c+dc;if(y>=SIZE||x>=SIZE)continue;
-      [g[r][c],g[y][x]]=[g[y][x],g[r][c]];
-      const found=matches(g).size>0;
-      [g[r][c],g[y][x]]=[g[y][x],g[r][c]];
-      if(found)return true;
-    }
-  }
-  return false;
-}
-function newGrid(){
-  for(let attempt=0;attempt<80;attempt++){
-    const g=Array.from({length:SIZE},()=>Array(SIZE).fill(null));
-    for(let r=0;r<SIZE;r++)for(let c=0;c<SIZE;c++){
-      let options=types.filter(t=>!(c>=2&&g[r][c-1]===t&&g[r][c-2]===t)&&!(r>=2&&g[r-1][c]===t&&g[r-2][c]===t));
-      g[r][c]=options[Math.floor(Math.random()*options.length)];
-    }
-    if(possible(g))return g;
-  }
-  return Array.from({length:SIZE},(_,r)=>Array.from({length:SIZE},(_,c)=>types[(r+c*2)%types.length]));
-}
-function render(){
-  boardEl.innerHTML='';
-  grid.forEach((row,r)=>row.forEach((type,c)=>{
-    const i=r*SIZE+c,b=document.createElement('button');
-    b.className='tile'+(type===null?' empty':'')+(selected===i?' selected':'');
-    b.textContent=type||'';b.setAttribute('aria-label',`행 ${r+1} 열 ${c+1} ${type||'빈칸'}`);
-    b.onclick=()=>choose(i);boardEl.appendChild(b);
-  }));
-}
-function update(){
-  $('stage').textContent=stage;$('score').textContent=score.toLocaleString();$('best').textContent=best.toLocaleString();
-  $('moves').textContent=moves;$('target').textContent=(1800+(stage-1)*700).toLocaleString();
-  $('combo').textContent=`연쇄 콤보 x${Math.max(1,streak)}`;
-  $('missionBar').style.width=Math.min(100,plastic/goalPlastic*100)+'%';
-  $('missionText').textContent=`🧴 플라스틱 타일 ${Math.min(plastic,goalPlastic)}/${goalPlastic}개 정화`;
-}
-let toastTimer;
-function toast(text){
+function say(text){
   const el=$('toast');el.textContent=text;el.classList.add('show');
-  clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),1350);
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),1050);
 }
-function choose(i){
-  if(busy)return;
-  if(selected<0){selected=i;render();return}
-  if(selected===i){selected=-1;render();return}
-  const a=selected,b=i,ar=Math.floor(a/SIZE),ac=a%SIZE,br=Math.floor(b/SIZE),bc=b%SIZE;
-  if(Math.abs(ar-br)+Math.abs(ac-bc)!==1){selected=i;render();return}
-  selected=-1;busy=true;
-  [grid[ar][ac],grid[br][bc]]=[grid[br][bc],grid[ar][ac]];render();
-  if(matches(grid).size===0){
-    setTimeout(()=>{[grid[ar][ac],grid[br][bc]]=[grid[br][bc],grid[ar][ac]];busy=false;render();toast('매치가 없어요. 다른 조합을 찾아봐요!')},180);
-    return;
+function rounded(x,y,w,h,r,color){
+  ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill();
+}
+function draw(){
+  const bg=ctx.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#1c7184');bg.addColorStop(.55,'#13516a');bg.addColorStop(1,'#0b314b');ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+  ctx.fillStyle='#b9e8df';ctx.font='bold 14px system-ui';ctx.textAlign='left';ctx.fillText('♻  ECO SORTING CENTER',28,34);
+  ctx.textAlign='right';ctx.fillStyle='#c9e8e8';ctx.fillText('SORT IT RIGHT!',W-28,34);
+  rounded(250,61,400,374,24,'#0c2f42');
+  rounded(268,76,364,344,18,'#15455a');
+  for(let i=0;i<7;i++){
+    const yy=(i*68+elapsed*speed*.45)%380;
+    ctx.fillStyle='#75c1b755';ctx.fillRect(278,84+yy,344,3);
+    ctx.fillStyle='#a1ead355';ctx.beginPath();ctx.arc(297+(i%2)*318,94+yy,3,0,Math.PI*2);ctx.fill();
   }
-  moves--;streak=0;update();setTimeout(()=>resolve(1),160);
-}
-function resolve(chain){
-  let hit=matches(grid);
-  if(hit.size===0){busy=false;streak=0;update();render();if(score>=1800+(stage-1)*700)win();else if(moves<=0)end();return}
-  streak=chain;
-  const groups=new Map();
-  hit.forEach(i=>{const r=Math.floor(i/SIZE),c=i%SIZE,t=grid[r][c];groups.set(t,(groups.get(t)||0)+1)});
-  const blasts=new Set(hit);
-  hit.forEach(i=>{
-    const r=Math.floor(i/SIZE),c=i%SIZE;
-    if(groups.get(grid[r][c])>=4){
-      for(let y=Math.max(0,r-1);y<=Math.min(SIZE-1,r+1);y++)
-        for(let x=Math.max(0,c-1);x<=Math.min(SIZE-1,c+1);x++)blasts.add(y*SIZE+x);
-    }
+  const zoneTop=320,zoneBottom=398;
+  ctx.fillStyle='#7bf2bd16';ctx.fillRect(269,zoneTop,362,zoneBottom-zoneTop);
+  ctx.strokeStyle='#94ffcb';ctx.setLineDash([8,7]);ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(270,zoneTop);ctx.lineTo(630,zoneTop);ctx.moveTo(270,zoneBottom);ctx.lineTo(630,zoneBottom);ctx.stroke();ctx.setLineDash([]);
+  ctx.fillStyle='#b5ffe0';ctx.font='bold 12px system-ui';ctx.textAlign='center';ctx.fillText('↓  PERFECT SORT ZONE  ↓',450,zoneTop-9);
+  rounded(288,421,324,9,5,'#08283a');
+  const fill=active?Math.max(0,Math.min(1,(active.y-90)/(zoneBottom-90))):0;
+  rounded(288,421,324*fill,9,5,active&&active.y>=zoneTop?'#98ffd0':'#72d5ef');
+  const bins=[['📄','PAPER','#d6ae5b'],['🧴','PLASTIC','#4fc4cf'],['🥫','CANS','#d78061'],['🍾','GLASS','#72b891']];
+  bins.forEach((b,i)=>{
+    const x=126+i*216;
+    rounded(x-78,461,156,38,12,b[2]+'55');ctx.strokeStyle=b[2];ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(x-78,461,156,38,12);ctx.stroke();
+    ctx.font='18px system-ui';ctx.textAlign='center';ctx.fillText(b[0],x-34,486);
+    ctx.fillStyle='#f1ffff';ctx.font='bold 12px system-ui';ctx.fillText(b[1],x+26,485);
   });
-  let gained=0;
-  blasts.forEach(i=>{const r=Math.floor(i/SIZE),c=i%SIZE;if(grid[r][c]==='🧴')plastic++;if(grid[r][c]!==null)gained++});
-  score+=gained*60*chain;
-  if(score>best){best=score;try{localStorage.setItem('greenMatchBest',String(best))}catch(e){}}
-  update();render();
-  if(blasts.size>hit.size)toast(`에코 폭발! +${gained*60*chain}점`);
-  else if(chain>1)toast(`연쇄 ${chain}콤보! +${gained*60*chain}점`);
-  setTimeout(()=>{
-    blasts.forEach(i=>{grid[Math.floor(i/SIZE)][i%SIZE]=null});
-    for(let c=0;c<SIZE;c++){
-      let write=SIZE-1;
-      for(let r=SIZE-1;r>=0;r--)if(grid[r][c]!==null){grid[write][c]=grid[r][c];write--}
-      for(let r=write;r>=0;r--)grid[r][c]=types[Math.floor(Math.random()*types.length)];
-    }
-    render();setTimeout(()=>resolve(chain+1),170);
-  },230);
+  if(active){
+    const y=active.y,x=450;
+    ctx.save();ctx.translate(x,y);
+    ctx.shadowColor='#a4ffe2';ctx.shadowBlur=active.y>=zoneTop&&active.y<=zoneBottom?23:10;
+    rounded(-45,-43,90,88,22,'#ffffff20');
+    ctx.strokeStyle='#ffffff55';ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(-45,-43,90,88,22);ctx.stroke();
+    ctx.font='44px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(active.item.emoji,0,-6);
+    ctx.shadowBlur=0;ctx.fillStyle='#fff';ctx.font='bold 13px system-ui';ctx.fillText(active.item.name,0,31);
+    ctx.restore();
+  }else if(running){
+    ctx.textAlign='center';ctx.fillStyle='#c4e6ed';ctx.font='bold 20px system-ui';ctx.fillText('다음 쓰레기 준비 중…',450,235);
+  }
+  particles.forEach(p=>{
+    ctx.globalAlpha=Math.max(0,p.life);ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
+  });
 }
-function win(){
-  busy=true;$('dialogTitle').textContent='지구 미션 성공! 🌍';
-  $('dialogText').innerHTML=`목표를 달성했어요! 플라스틱 ${plastic}개를 정화하고 <b>${score.toLocaleString()}</b>점을 얻었어요.`;
-  $('dialogButton').textContent='다음 스테이지';overlay.classList.remove('hidden');
+function spawn(){
+  const item=kinds[Math.floor(Math.random()*kinds.length)];
+  active={item,y:72,rotation:(Math.random()-.5)*.24};
 }
-function end(){
-  busy=true;$('dialogTitle').textContent='아깝다! 한 번 더 도전!';
-  $('dialogText').innerHTML=`이번 스테이지 점수 <b>${score.toLocaleString()}</b>점 · 플라스틱 ${plastic}개 정화<br>다음에는 연쇄 매치를 노려 보세요.`;
-  $('dialogButton').textContent='다시 도전';overlay.classList.remove('hidden');
+function wrong(reason){
+  mistakes++;combo=0;flash=.4;updateHud();say(reason);
+  particles.push({x:450,y:active?active.y:355,vx:0,vy:-50,r:22,life:1,color:'#ff7e88'});
+  active=null;
+  if(mistakes>=3)finish(false);
+  else spawnTimer=.45;
 }
-function begin(next){
-  if(next)stage++;
-  score=0;moves=24;plastic=0;goalPlastic=8+Math.floor((stage-1)*1.5);streak=0;selected=-1;busy=false;grid=newGrid();
-  $('dialogTitle').textContent='그린 매치';$('dialogButton').textContent='게임 시작';
-  overlay.classList.add('hidden');update();render();
+function sort(type){
+  if(!running||!active)return;
+  if(active.y<292){say('조금만 기다려요! 초록 구간에서 분류');return}
+  if(active.y>414){wrong('너무 늦었어요! 실수 +1');return}
+  if(type!==active.item.id){wrong(`아앗, ${active.item.bin} 통이 아니에요!`);return}
+  const center=359,delta=Math.abs(active.y-center);
+  const points=delta<18?150:delta<40?100:60;
+  combo++;score+=points*Math.min(combo,5);
+  if(score>best){best=score;try{localStorage.setItem('recycleRushBest',String(best))}catch(e){}}
+  for(let i=0;i<16;i++)particles.push({x:450,y:active.y,vx:(Math.random()-.5)*210,vy:(Math.random()-.7)*180,r:3+Math.random()*5,life:.8,color:['#9dffd8','#ffdf83','#80dfff','#fff'][Math.floor(Math.random()*4)]});
+  say(`${delta<18?'PERFECT!':delta<40?'GOOD!':'분류 성공!'} +${points*Math.min(combo,5)} · 콤보 x${combo}`);
+  active=null;updateHud();spawnTimer=.45;
 }
-$('dialogButton').onclick=()=>{
-  if($('dialogTitle').textContent==='지구 미션 성공! 🌍')begin(true);
-  else begin(false);
-};
-$('newGame').onclick=()=>{stage=1;begin(false);toast('새 게임 시작!')};
-grid=newGrid();update();render();
+function finish(won){
+  running=false;clearInterval(timer);
+  $('title').textContent=won?'분리수거 챔피언! 🏆':'게임 종료!';
+  $('message').innerHTML=won?`최종 점수 <b>${score}</b>점!<br>정확한 분리수거로 지구를 도왔어요!`:`최종 점수 <b>${score}</b>점 · 최고 기록 <b>${best}</b>점<br>다시 도전해 기록을 깨 보세요!`;
+  $('start').textContent='다시 도전';$('overlay').classList.remove('hidden');
+}
+function frame(t){
+  if(!running)return;
+  const dt=Math.min((t-last)/1000,.04);last=t;elapsed+=dt;
+  speed=155+Math.min(145,score*.025);
+  if(active){active.y+=speed*dt;if(active.y>440)wrong('놓쳤어요! 실수 +1')}
+  else{spawnTimer-=dt;if(spawnTimer<=0)spawn()}
+  particles=particles.filter(p=>p.life>0);
+  particles.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=65*dt;p.life-=dt*1.25});
+  draw();requestAnimationFrame(frame);
+}
+function start(){
+  score=0;combo=0;mistakes=0;time=60;active=null;particles=[];elapsed=0;speed=155;spawnTimer=.4;running=true;last=performance.now();
+  updateHud();$('overlay').classList.add('hidden');
+  clearInterval(timer);timer=setInterval(()=>{if(running){time--;updateHud();if(time<=0)finish(true)}},1000);
+  requestAnimationFrame(frame);
+}
+$('start').onclick=start;
+document.querySelectorAll('.bin').forEach(button=>button.onclick=()=>sort(button.dataset.type));
+document.addEventListener('keydown',e=>{
+  if(['1','2','3','4'].includes(e.key)){e.preventDefault();sort(['paper','plastic','can','glass'][Number(e.key)-1])}
+  if(e.key==='Enter'&&!running)start();
+});
+updateHud();draw();
 })();
 </script>
 </body>
