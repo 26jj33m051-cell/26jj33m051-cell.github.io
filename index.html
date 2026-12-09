@@ -3,216 +3,233 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>오션 히어로 - 바다를 구해줘!</title>
+<title>그린 매치 - 지구를 위한 퍼즐</title>
 <style>
-:root{color-scheme:dark;--aqua:#80fff0;--blue:#6ebdff}
+:root{color-scheme:dark;--mint:#8bffd4;--gold:#ffdf81;--panel:#102b3c}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0,#155276 0,#09283f 54%,#041522 100%);color:#f5fdff;font-family:system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0,#246071 0,#102d43 48%,#071724 100%);color:#f4ffff;font-family:system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
 .wrap{width:min(1120px,100%);margin:auto;padding:18px}
-header{display:flex;justify-content:space-between;align-items:end;gap:14px;margin-bottom:12px}
-h1{margin:0;color:var(--aqua);font-size:clamp(28px,5vw,50px);letter-spacing:2px;text-shadow:0 0 24px #48f7e877}
-header p{margin:3px 0 0;color:#aed6e8;font-size:13px;letter-spacing:1px}
-.hud{display:flex;gap:7px;flex-wrap:wrap}
-.stat{min-width:84px;padding:8px 11px;text-align:center;border:1px solid #34718a;border-radius:12px;background:#08263be8}
-.stat small{display:block;color:#a6cbd9;font-size:10px;letter-spacing:1px}.stat b{font-size:19px}
-.gamebox{position:relative;overflow:hidden;border:2px solid #37849a;border-radius:19px;background:#08698a;box-shadow:0 18px 55px #00131eaa}
-canvas{display:block;width:100%;height:auto;touch-action:none}
-.overlay{position:absolute;inset:0;z-index:3;display:grid;place-items:center;padding:22px;text-align:center;background:#041727c9;backdrop-filter:blur(5px)}
-.panel{max-width:570px}.panel h2{margin:0;color:#b9fff0;font-size:clamp(28px,5vw,44px)}.panel p{color:#d5edf3;line-height:1.7}
-.start{border:0;border-radius:99px;padding:13px 30px;background:linear-gradient(100deg,#49e9c2,#87e6ff);color:#042538;font-weight:900;font-size:16px;cursor:pointer;box-shadow:0 8px 28px #5bf2dd55}
-.bar{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-top:10px;color:#b0d1dc;font-size:12px}
-.pill{border:1px solid #34718a;border-radius:99px;background:#0b2d42;padding:7px 12px}
-.controls{display:flex;justify-content:center;align-items:center;gap:9px;margin-top:12px}
-.dpad{display:grid;grid-template-columns:repeat(3,52px);grid-template-rows:repeat(2,46px);gap:5px}
-.dpad button,.dash{border:1px solid #43869a;border-radius:12px;background:#103b53;color:white;font-size:20px;touch-action:none}
-.dpad button:nth-child(1){grid-column:2}.dpad button:nth-child(2){grid-column:1;grid-row:2}.dpad button:nth-child(3){grid-column:2;grid-row:2}.dpad button:nth-child(4){grid-column:3;grid-row:2}
-.dash{height:97px;padding:0 18px;font-size:14px;font-weight:bold;color:#afffe9}
-.toast{position:absolute;top:15px;left:50%;z-index:4;transform:translate(-50%,-10px);opacity:0;padding:9px 16px;border:1px solid #afffee;border-radius:99px;background:#06233bed;color:#fff;font-weight:bold;pointer-events:none;transition:.2s}
+header{display:flex;justify-content:space-between;align-items:end;gap:14px;margin-bottom:15px}
+h1{margin:0;color:var(--mint);font-size:clamp(28px,5vw,48px);letter-spacing:1px;text-shadow:0 0 22px #58f0c555}
+header p{margin:4px 0 0;color:#b5d7df;font-size:13px}
+.stats{display:flex;gap:7px;flex-wrap:wrap}
+.stat{min-width:80px;padding:8px 11px;text-align:center;border:1px solid #376279;border-radius:12px;background:#0d2939e8}
+.stat small{display:block;color:#a8cad3;font-size:10px}.stat b{font-size:18px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 285px;gap:14px;align-items:start}
+.board-card,.card{border:1px solid #356075;border-radius:17px;background:#0c2637eF;box-shadow:0 16px 40px #03131c77}
+.board-card{padding:15px}
+.board-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;color:#c4e3e5;font-size:13px}
+.board-top strong{color:var(--gold)}
+.board{width:min(100%,560px);margin:auto;display:grid;grid-template-columns:repeat(8,1fr);gap:5px;padding:8px;border:1px solid #4f8391;border-radius:16px;background:linear-gradient(145deg,#16465a,#0c3047);box-shadow:inset 0 0 35px #061724}
+.tile{aspect-ratio:1;min-width:0;padding:0;border:1px solid #ffffff20;border-radius:11px;background:linear-gradient(145deg,#28586b,#1a4057);color:white;font-size:clamp(19px,4vw,36px);cursor:pointer;text-shadow:0 2px 6px #00131c88;transition:transform .12s,filter .12s,background .12s;box-shadow:0 3px 0 #092638}
+.tile:hover{filter:brightness(1.25);transform:translateY(-2px)}
+.tile.selected{transform:scale(1.09);border:2px solid #fff3a5;background:linear-gradient(145deg,#559b89,#28788b);box-shadow:0 0 16px #a5ffe9aa;z-index:1}
+.tile.match{animation:match .25s ease-in-out}
+.tile.empty{visibility:hidden}
+@keyframes match{50%{transform:scale(1.28);filter:brightness(1.8)}}
+.hint{margin:11px 2px 0;text-align:center;color:#b7d6df;font-size:12px}
+.side{display:flex;flex-direction:column;gap:11px}
+.card{padding:14px}
+.card h2{margin:0 0 9px;color:var(--mint);font-size:15px}
+.mission{padding:12px;border:1px solid #426b67;border-radius:13px;background:linear-gradient(135deg,#174548,#173850);line-height:1.55}
+.mission b{color:var(--gold)}
+.progress{height:10px;margin-top:10px;border-radius:99px;background:#1f4250;overflow:hidden}
+.progress i{display:block;width:0;height:100%;border-radius:99px;background:linear-gradient(90deg,#56e5af,#fff08c);transition:width .25s}
+.pieces{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.piece{padding:8px 4px;border:1px solid #31576a;border-radius:11px;background:#153749;text-align:center;color:#cfe6e9;font-size:12px}
+.piece span{display:block;font-size:23px}
+.button{width:100%;padding:10px;border:1px solid #528579;border-radius:11px;background:#174b4d;color:#eafff6;font-weight:bold;cursor:pointer}
+.button:hover{background:#216461}
+.overlay{position:fixed;inset:0;z-index:5;display:grid;place-items:center;padding:20px;background:#041522cf;backdrop-filter:blur(7px)}
+.overlay.hidden{display:none}
+.dialog{width:min(490px,100%);padding:27px;border:1px solid #5a9889;border-radius:21px;background:linear-gradient(145deg,#123b49,#102338);text-align:center;box-shadow:0 22px 80px #0009}
+.dialog h2{margin:0;color:#b4ffdb;font-size:clamp(28px,6vw,42px)}
+.dialog p{color:#d0e7e8;line-height:1.7}
+.start{padding:13px 30px;border:0;border-radius:99px;background:linear-gradient(100deg,#74f0bf,#e3f589);color:#0a302c;font-size:16px;font-weight:900;cursor:pointer;box-shadow:0 8px 25px #77f2c044}
+.toast{position:fixed;left:50%;bottom:22px;z-index:6;transform:translate(-50%,15px);opacity:0;padding:10px 17px;border:1px solid #aaffdf;border-radius:99px;background:#0c2938ee;color:white;font-weight:bold;transition:.2s;pointer-events:none}
 .toast.show{opacity:1;transform:translate(-50%,0)}
-@media(max-width:700px){.wrap{padding:10px}header{display:block}.hud{margin-top:10px}.stat{flex:1;min-width:66px}.stat b{font-size:16px}.bar{font-size:11px}}
-@media(min-width:701px){.controls{display:none}}
+@media(max-width:820px){.wrap{padding:11px}.layout{grid-template-columns:1fr}.side{display:grid;grid-template-columns:1fr 1fr}.side .card:last-child{grid-column:1/-1}.stats{margin-top:10px}header{display:block}}
+@media(max-width:520px){.side{display:flex}.stat{flex:1;min-width:62px;padding:7px 5px}.stat b{font-size:16px}.board-card{padding:8px}.board{gap:3px;padding:5px}.tile{border-radius:8px}}
 </style>
 </head>
 <body>
 <main class="wrap">
   <header>
-    <div><h1>오션 히어로</h1><p>OCEAN RESCUE · 플라스틱 제로 대작전</p></div>
-    <div class="hud">
-      <div class="stat"><small>점수</small><b id="score">0000</b></div>
-      <div class="stat"><small>최고 기록</small><b id="best">0000</b></div>
-      <div class="stat"><small>콤보</small><b id="combo">x1</b></div>
-      <div class="stat"><small>산소</small><b id="time">60</b></div>
-      <div class="stat"><small>하트</small><b id="lives">♥♥♥</b></div>
+    <div><h1>그린 매치</h1><p>SDGs 퍼즐 챌린지 · 세 개를 맞춰 지구를 깨끗하게!</p></div>
+    <div class="stats">
+      <div class="stat"><small>스테이지</small><b id="stage">1</b></div>
+      <div class="stat"><small>점수</small><b id="score">0</b></div>
+      <div class="stat"><small>최고 점수</small><b id="best">0</b></div>
+      <div class="stat"><small>남은 횟수</small><b id="moves">24</b></div>
     </div>
   </header>
-  <section class="gamebox">
-    <canvas id="game" width="900" height="560" aria-label="바다 쓰레기를 줍고 해양 생물을 구하는 액션 게임"></canvas>
-    <div class="toast" id="toast"></div>
-    <div class="overlay" id="overlay">
-      <div class="panel">
-        <h2 id="headline">바다를 구할 시간!</h2>
-        <p id="message">바다를 헤엄치며 플라스틱을 모으고 해파리를 피하세요.<br>바다거북을 구하면 보너스 점수! 대시로 위험을 돌파하세요.</p>
-        <button class="start" id="start">출동하기</button>
-        <p style="font-size:12px">이동: 방향키 / WASD · 대시: Space · 모바일은 아래 조작 버튼</p>
-      </div>
-    </div>
-  </section>
-  <div class="bar"><span class="pill">🧴 쓰레기 +점수 · 🐢 구조 +보너스 · 🪼 해파리 -하트</span><span class="pill" id="status">깨끗한 바다를 위해 출동!</span></div>
-  <div class="controls">
-    <div class="dpad">
-      <button data-key="ArrowUp" aria-label="위">▲</button>
-      <button data-key="ArrowLeft" aria-label="왼쪽">◀</button>
-      <button data-key="ArrowDown" aria-label="아래">▼</button>
-      <button data-key="ArrowRight" aria-label="오른쪽">▶</button>
-    </div>
-    <button class="dash" id="dash">⚡ 대시</button>
+  <div class="layout">
+    <section class="board-card">
+      <div class="board-top"><span>이번 목표 <strong id="target">1,800</strong>점</span><span id="combo">연쇄 콤보 x1</span></div>
+      <div class="board" id="board" aria-label="매치 3 퍼즐 게임판"></div>
+      <p class="hint">인접한 타일 두 개를 눌러 바꾸세요 · 3개 이상 맞추면 점수 획득!</p>
+    </section>
+    <aside class="side">
+      <section class="card">
+        <h2>이번 지구 미션</h2>
+        <div class="mission"><b id="missionTitle">플라스틱 줄이기</b><br><span id="missionText">🧴 플라스틱 타일을 8개 모아 지구를 도와주세요.</span>
+          <div class="progress"><i id="missionBar"></i></div>
+        </div>
+      </section>
+      <section class="card">
+        <h2>매치 가능한 자원</h2>
+        <div class="pieces">
+          <div class="piece"><span>🧴</span>재활용</div><div class="piece"><span>🌳</span>숲</div><div class="piece"><span>☀️</span>청정 에너지</div>
+          <div class="piece"><span>💧</span>깨끗한 물</div><div class="piece"><span>🐝</span>생태계</div><div class="piece"><span>🌾</span>식량</div>
+        </div>
+      </section>
+      <section class="card">
+        <h2>플레이 팁</h2>
+        <p style="margin:0;color:#c3dce2;font-size:13px;line-height:1.6">4개 이상을 한 번에 맞추면 주변까지 정화하는 <b style="color:#ffdf81">에코 폭발!</b><br>연속 매치로 콤보를 쌓고 목표 점수를 넘겨 다음 스테이지로 가세요.</p>
+        <button class="button" id="newGame" style="margin-top:12px">↻ 처음부터 다시</button>
+      </section>
+    </aside>
   </div>
 </main>
+<div class="overlay" id="overlay"><div class="dialog">
+  <h2 id="dialogTitle">지구를 위한 한 판!</h2>
+  <p id="dialogText">같은 자원을 세 개 이상 맞추는 매치-3 퍼즐이에요.<br>연쇄 매치와 4개 매치로 점수를 크게 올리세요!</p>
+  <button class="start" id="dialogButton">게임 시작</button>
+</div></div>
+<div class="toast" id="toast"></div>
 <script>
 (()=>{
-const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
-const W=canvas.width,H=canvas.height,player={x:170,y:H/2,r:22,speed:265};
-const keys={};let objects=[],bubbles=[],fish=[],running=false,paused=false,score=0,best=0,lives=3,time=60,combo=1,comboClock=0,last=0,spawn=0,turtleSpawn=6,dashTime=0,dashWait=0,invuln=0,elapsed=0,timer=null,toastTimer;
-try{best=Number(localStorage.getItem('oceanHeroBest')||0)}catch(e){best=0}
-const byId=id=>document.getElementById(id);
-function hud(){
-  byId('score').textContent=String(score).padStart(4,'0');
-  byId('best').textContent=String(best).padStart(4,'0');
-  byId('combo').textContent='x'+combo;
-  byId('time').textContent=time;
-  byId('lives').textContent='♥'.repeat(lives)+'♡'.repeat(3-lives);
+const SIZE=8,types=['🧴','🌳','☀️','💧','🐝','🌾'];
+const boardEl=document.getElementById('board'),overlay=document.getElementById('overlay');
+let grid=[],selected=-1,busy=false,stage=1,score=0,best=0,moves=24,plastic=0,streak=0,goalPlastic=8;
+try{best=Number(localStorage.getItem('greenMatchBest')||0)}catch(e){best=0}
+const $=id=>document.getElementById(id);
+function hasMatchAt(g,r,c){
+  const t=g[r][c];if(t===null)return false;
+  return(c>=2&&g[r][c-1]===t&&g[r][c-2]===t)||(r>=2&&g[r-1][c]===t&&g[r-2][c]===t);
 }
-function say(text){
-  byId('status').textContent=text;const el=byId('toast');el.textContent=text;el.classList.add('show');
-  clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),1250);
-}
-function addObject(type){
-  const y=70+Math.random()*(H-140);
-  const base={x:W+45,y,r:type==='jelly'?25:20,vx:150+Math.random()*100,phase:Math.random()*7};
-  if(type==='trash')objects.push({...base,type,emoji:['🧴','🥤','🛍️','🥫'][Math.floor(Math.random()*4)],value:10});
-  else if(type==='jelly')objects.push({...base,type,emoji:'🪼',r:25,vx:175+Math.random()*95});
-  else if(type==='turtle')objects.push({...base,type,emoji:'🐢',r:25,vx:105+Math.random()*45});
-  else objects.push({...base,type:'bubble',emoji:'🫧',r:20,vx:125,value:30});
-}
-function background(){
-  const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#31a6bd');g.addColorStop(.38,'#117c9b');g.addColorStop(1,'#064065');
-  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
-  ctx.fillStyle='#ffdf9a';ctx.globalAlpha=.16;ctx.beginPath();ctx.arc(740,95,58,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
-  for(let i=0;i<13;i++){
-    const x=(i*91-elapsed*38%1000+1000)%1000,y=40+(i*137)%450;
-    ctx.strokeStyle='#d5fff31a';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x,y,30+i%3*12,6,0,0,Math.PI*2);ctx.stroke();
+function matches(g){
+  const set=new Set();
+  for(let r=0;r<SIZE;r++)for(let c=0;c<SIZE;c++){
+    const t=g[r][c];if(t===null)continue;
+    let end=c+1;while(end<SIZE&&g[r][end]===t)end++;
+    if(end-c>=3)for(let x=c;x<end;x++)set.add(r*SIZE+x);
+    end=r+1;while(end<SIZE&&g[end][c]===t)end++;
+    if(end-r>=3)for(let y=r;y<end;y++)set.add(y*SIZE+c);
   }
-  ctx.fillStyle='#164c53';ctx.beginPath();ctx.moveTo(0,H-76);
-  for(let x=0;x<=W;x+=40)ctx.lineTo(x,H-70+Math.sin(x*.025+elapsed*.8)*13);
-  ctx.lineTo(W,H);ctx.lineTo(0,H);ctx.fill();
-  for(let i=0;i<12;i++){
-    const x=(i*89-elapsed*20%950+950)%950,y=H-62-(i*37%55);
-    ctx.fillStyle=i%2?'#62c48b':'#82d38b';ctx.beginPath();ctx.ellipse(x,y,5,18,Math.sin(i)*.2,0,Math.PI*2);ctx.fill();
+  return set;
+}
+function possible(g){
+  for(let r=0;r<SIZE;r++)for(let c=0;c<SIZE;c++){
+    for(const [dr,dc] of [[1,0],[0,1]]){
+      const y=r+dr,x=c+dc;if(y>=SIZE||x>=SIZE)continue;
+      [g[r][c],g[y][x]]=[g[y][x],g[r][c]];
+      const found=matches(g).size>0;
+      [g[r][c],g[y][x]]=[g[y][x],g[r][c]];
+      if(found)return true;
+    }
   }
-  bubbles.forEach(b=>{
-    ctx.strokeStyle='#d7fff877';ctx.lineWidth=2;ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,Math.PI*2);ctx.stroke();
-    ctx.fillStyle='#fff9';ctx.beginPath();ctx.arc(b.x-b.r*.35,b.y-b.r*.35,2,0,Math.PI*2);ctx.fill();
-  });
-  fish.forEach(f=>{
-    ctx.save();ctx.translate(f.x,f.y);ctx.scale(f.dir,1);ctx.fillStyle=f.color;ctx.beginPath();ctx.ellipse(0,0,12,6,0,0,Math.PI*2);ctx.fill();
-    ctx.beginPath();ctx.moveTo(-10,0);ctx.lineTo(-18,-6);ctx.lineTo(-18,6);ctx.closePath();ctx.fill();ctx.fillStyle='#062d42';ctx.beginPath();ctx.arc(6,-1,1.3,0,Math.PI*2);ctx.fill();ctx.restore();
-  });
+  return false;
 }
-function drawDiver(){
-  ctx.save();ctx.translate(player.x,player.y);ctx.rotate(Math.sin(elapsed*8)*.04);
-  if(invuln>0&&Math.floor(elapsed*14)%2===0)ctx.globalAlpha=.38;
-  ctx.shadowColor='#65fff0';ctx.shadowBlur=dashTime>0?28:12;
-  ctx.fillStyle='#ffd16e';ctx.beginPath();ctx.ellipse(-23,4,13,7,Math.sin(elapsed*12)*.35,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle='#f2f7ec';ctx.beginPath();ctx.ellipse(0,0,20,15,0,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle='#31d6c6';ctx.beginPath();ctx.ellipse(3,2,13,11,0,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle='#d9faff';ctx.beginPath();ctx.arc(12,-5,9,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle='#38a9c5';ctx.beginPath();ctx.arc(14,-5,6,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle='#102f4b';ctx.beginPath();ctx.arc(16,-6,1.5,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle='#ffb84d';ctx.fillRect(-6,13,8,7);ctx.fillRect(7,12,7,6);
-  if(dashTime>0){ctx.strokeStyle='#fff2a1';ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,28+Math.sin(elapsed*30)*3,0,Math.PI*2);ctx.stroke()}
-  ctx.restore();
-}
-function draw(){
-  background();
-  objects.forEach(o=>{
-    ctx.save();ctx.translate(o.x,o.y+Math.sin(o.phase)*6);
-    if(o.type==='trash'){ctx.shadowColor='#ffe29a';ctx.shadowBlur=15}
-    if(o.type==='jelly'){ctx.shadowColor='#ff91d3';ctx.shadowBlur=18}
-    if(o.type==='turtle'){ctx.shadowColor='#9cff9d';ctx.shadowBlur=20}
-    ctx.font=`${o.type==='jelly'?38:35}px system-ui`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(o.emoji,0,0);
-    if(o.type==='turtle'){ctx.font='bold 11px system-ui';ctx.fillStyle='#fff';ctx.fillText('구해줘!',0,-28)}
-    ctx.restore();
-  });
-  drawDiver();
-  if(!running&&!byId('overlay').hidden){} 
-}
-function collide(a,b){return Math.hypot(a.x-b.x,a.y-b.y)<a.r+b.r}
-function dash(){
-  if(!running||paused||dashWait>0)return;
-  dashTime=.22;dashWait=1.5;invuln=Math.max(invuln,.35);say('대시! 위험을 돌파해요!');
-}
-function update(dt){
-  elapsed+=dt;if(invuln>0)invuln-=dt;if(dashWait>0)dashWait-=dt;if(dashTime>0)dashTime-=dt;
-  if(comboClock>0){comboClock-=dt;if(comboClock<=0){combo=1;hud()}}
-  let dx=(keys.ArrowRight||keys.d?1:0)-(keys.ArrowLeft||keys.a?1:0);
-  let dy=(keys.ArrowDown||keys.s?1:0)-(keys.ArrowUp||keys.w?1:0);
-  const length=Math.hypot(dx,dy)||1,mult=dashTime>0?2.8:1;
-  player.x+=dx/length*player.speed*mult*dt;player.y+=dy/length*player.speed*mult*dt;
-  player.x=Math.max(32,Math.min(W-32,player.x));player.y=Math.max(48,Math.min(H-48,player.y));
-  for(let i=bubbles.length-1;i>=0;i--){bubbles[i].y-=bubbles[i].speed*dt;if(bubbles[i].y<-12)bubbles.splice(i,1)}
-  if(Math.random()<dt*1.6)bubbles.push({x:Math.random()*W,y:H+10,r:2+Math.random()*5,speed:18+Math.random()*44});
-  for(let i=fish.length-1;i>=0;i--){fish[i].x+=fish[i].dir*fish[i].speed*dt;if(fish[i].x<-40||fish[i].x>W+40)fish.splice(i,1)}
-  if(Math.random()<dt*.18)fish.push({x:Math.random()<.5?-20:W+20,y:90+Math.random()*390,dir:Math.random()<.5?1:-1,speed:30+Math.random()*45,color:['#ffc96b','#ff9cac','#9cf4df'][Math.floor(Math.random()*3)]});
-  spawn-=dt;if(spawn<=0){addObject(Math.random()<.63?'trash':Math.random()<.73?'jelly':'bubble');spawn=Math.max(.36,.9-score/1800)+Math.random()*.42}
-  turtleSpawn-=dt;if(turtleSpawn<=0){addObject('turtle');turtleSpawn=8+Math.random()*6}
-  for(let i=objects.length-1;i>=0;i--){
-    const o=objects[i];o.x-=o.vx*dt;o.phase+=dt*3;
-    if(collide(player,o)){
-      objects.splice(i,1);
-      if(o.type==='trash'){
-        score+=o.value*combo;combo=Math.min(8,combo+1);comboClock=3.2;
-        say(`플라스틱 제거! +${o.value*(combo-1)}점 · 콤보 x${combo-1}`);hud();
-      }else if(o.type==='bubble'){score+=30;dashWait=0;say('산소 버블! 대시 충전 + 보너스');hud()}
-      else if(o.type==='turtle'){score+=150;lives=Math.min(3,lives+1);combo=Math.min(8,combo+1);comboClock=3.2;say('바다거북 구조! +150점 🐢');hud()}
-      else if(o.type==='jelly'&&invuln<=0){
-        lives--;combo=1;comboClock=0;invuln=1.4;say('해파리에 닿았어요! 하트를 잃었어요');hud();
-        if(lives<=0)finish(false);
-      }
-    }else if(o.x<-50)objects.splice(i,1);
+function newGrid(){
+  for(let attempt=0;attempt<80;attempt++){
+    const g=Array.from({length:SIZE},()=>Array(SIZE).fill(null));
+    for(let r=0;r<SIZE;r++)for(let c=0;c<SIZE;c++){
+      let options=types.filter(t=>!(c>=2&&g[r][c-1]===t&&g[r][c-2]===t)&&!(r>=2&&g[r-1][c]===t&&g[r-2][c]===t));
+      g[r][c]=options[Math.floor(Math.random()*options.length)];
+    }
+    if(possible(g))return g;
   }
+  return Array.from({length:SIZE},(_,r)=>Array.from({length:SIZE},(_,c)=>types[(r+c*2)%types.length]));
 }
-function frame(t){
-  if(!running)return;const dt=Math.min((t-last)/1000,.04);last=t;
-  if(!paused)update(dt);draw();requestAnimationFrame(frame);
+function render(){
+  boardEl.innerHTML='';
+  grid.forEach((row,r)=>row.forEach((type,c)=>{
+    const i=r*SIZE+c,b=document.createElement('button');
+    b.className='tile'+(type===null?' empty':'')+(selected===i?' selected':'');
+    b.textContent=type||'';b.setAttribute('aria-label',`행 ${r+1} 열 ${c+1} ${type||'빈칸'}`);
+    b.onclick=()=>choose(i);boardEl.appendChild(b);
+  }));
 }
-function finish(won){
-  running=false;clearInterval(timer);
-  if(score>best){best=score;try{localStorage.setItem('oceanHeroBest',String(best))}catch(e){}}
-  hud();byId('headline').textContent=won?'바다가 살아났어요!':'작전 종료!';
-  byId('message').innerHTML=`최종 점수 <b>${score}</b> · 최고 기록 <b>${best}</b><br>쓰레기를 줍고 거북이를 구한 멋진 활약이었어요!`;
-  byId('start').textContent='다시 출동';byId('overlay').style.display='grid';
+function update(){
+  $('stage').textContent=stage;$('score').textContent=score.toLocaleString();$('best').textContent=best.toLocaleString();
+  $('moves').textContent=moves;$('target').textContent=(1800+(stage-1)*700).toLocaleString();
+  $('combo').textContent=`연쇄 콤보 x${Math.max(1,streak)}`;
+  $('missionBar').style.width=Math.min(100,plastic/goalPlastic*100)+'%';
+  $('missionText').textContent=`🧴 플라스틱 타일 ${Math.min(plastic,goalPlastic)}/${goalPlastic}개 정화`;
 }
-function start(){
-  objects=[];bubbles=[];fish=[];score=0;lives=3;time=60;combo=1;comboClock=0;spawn=.5;turtleSpawn=5;dashTime=0;dashWait=0;invuln=0;elapsed=0;
-  player.x=170;player.y=H/2;running=true;paused=false;last=performance.now();hud();
-  byId('overlay').style.display='none';byId('status').textContent='플라스틱을 줍고 거북이를 구해요!';
-  clearInterval(timer);timer=setInterval(()=>{if(running&&!paused){time--;hud();if(time<=0)finish(true)}},1000);
-  requestAnimationFrame(frame);
+let toastTimer;
+function toast(text){
+  const el=$('toast');el.textContent=text;el.classList.add('show');
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),1350);
 }
-byId('start').onclick=start;
-document.addEventListener('keydown',e=>{
-  if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();
-  keys[e.key]=true;if((e.key===' '||e.key==='Shift')&&!e.repeat)dash();
-  if(e.key==='Enter'&&!running)start();
-});
-document.addEventListener('keyup',e=>keys[e.key]=false);
-document.querySelectorAll('.dpad button').forEach(button=>{
-  const key=button.dataset.key;
-  button.addEventListener('pointerdown',e=>{e.preventDefault();keys[key]=true});
-  ['pointerup','pointercancel','pointerleave'].forEach(name=>button.addEventListener(name,()=>keys[key]=false));
-});
-byId('dash').addEventListener('pointerdown',e=>{e.preventDefault();dash()});
-hud();draw();
+function choose(i){
+  if(busy)return;
+  if(selected<0){selected=i;render();return}
+  if(selected===i){selected=-1;render();return}
+  const a=selected,b=i,ar=Math.floor(a/SIZE),ac=a%SIZE,br=Math.floor(b/SIZE),bc=b%SIZE;
+  if(Math.abs(ar-br)+Math.abs(ac-bc)!==1){selected=i;render();return}
+  selected=-1;busy=true;
+  [grid[ar][ac],grid[br][bc]]=[grid[br][bc],grid[ar][ac]];render();
+  if(matches(grid).size===0){
+    setTimeout(()=>{[grid[ar][ac],grid[br][bc]]=[grid[br][bc],grid[ar][ac]];busy=false;render();toast('매치가 없어요. 다른 조합을 찾아봐요!')},180);
+    return;
+  }
+  moves--;streak=0;update();setTimeout(()=>resolve(1),160);
+}
+function resolve(chain){
+  let hit=matches(grid);
+  if(hit.size===0){busy=false;streak=0;update();render();if(score>=1800+(stage-1)*700)win();else if(moves<=0)end();return}
+  streak=chain;
+  const groups=new Map();
+  hit.forEach(i=>{const r=Math.floor(i/SIZE),c=i%SIZE,t=grid[r][c];groups.set(t,(groups.get(t)||0)+1)});
+  const blasts=new Set(hit);
+  hit.forEach(i=>{
+    const r=Math.floor(i/SIZE),c=i%SIZE;
+    if(groups.get(grid[r][c])>=4){
+      for(let y=Math.max(0,r-1);y<=Math.min(SIZE-1,r+1);y++)
+        for(let x=Math.max(0,c-1);x<=Math.min(SIZE-1,c+1);x++)blasts.add(y*SIZE+x);
+    }
+  });
+  let gained=0;
+  blasts.forEach(i=>{const r=Math.floor(i/SIZE),c=i%SIZE;if(grid[r][c]==='🧴')plastic++;if(grid[r][c]!==null)gained++});
+  score+=gained*60*chain;
+  if(score>best){best=score;try{localStorage.setItem('greenMatchBest',String(best))}catch(e){}}
+  update();render();
+  if(blasts.size>hit.size)toast(`에코 폭발! +${gained*60*chain}점`);
+  else if(chain>1)toast(`연쇄 ${chain}콤보! +${gained*60*chain}점`);
+  setTimeout(()=>{
+    blasts.forEach(i=>{grid[Math.floor(i/SIZE)][i%SIZE]=null});
+    for(let c=0;c<SIZE;c++){
+      let write=SIZE-1;
+      for(let r=SIZE-1;r>=0;r--)if(grid[r][c]!==null){grid[write][c]=grid[r][c];write--}
+      for(let r=write;r>=0;r--)grid[r][c]=types[Math.floor(Math.random()*types.length)];
+    }
+    render();setTimeout(()=>resolve(chain+1),170);
+  },230);
+}
+function win(){
+  busy=true;$('dialogTitle').textContent='지구 미션 성공! 🌍';
+  $('dialogText').innerHTML=`목표를 달성했어요! 플라스틱 ${plastic}개를 정화하고 <b>${score.toLocaleString()}</b>점을 얻었어요.`;
+  $('dialogButton').textContent='다음 스테이지';overlay.classList.remove('hidden');
+}
+function end(){
+  busy=true;$('dialogTitle').textContent='아깝다! 한 번 더 도전!';
+  $('dialogText').innerHTML=`이번 스테이지 점수 <b>${score.toLocaleString()}</b>점 · 플라스틱 ${plastic}개 정화<br>다음에는 연쇄 매치를 노려 보세요.`;
+  $('dialogButton').textContent='다시 도전';overlay.classList.remove('hidden');
+}
+function begin(next){
+  if(next)stage++;
+  score=0;moves=24;plastic=0;goalPlastic=8+Math.floor((stage-1)*1.5);streak=0;selected=-1;busy=false;grid=newGrid();
+  $('dialogTitle').textContent='그린 매치';$('dialogButton').textContent='게임 시작';
+  overlay.classList.add('hidden');update();render();
+}
+$('dialogButton').onclick=()=>{
+  if($('dialogTitle').textContent==='지구 미션 성공! 🌍')begin(true);
+  else begin(false);
+};
+$('newGame').onclick=()=>{stage=1;begin(false);toast('새 게임 시작!')};
+grid=newGrid();update();render();
 })();
 </script>
 </body>
