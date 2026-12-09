@@ -25,15 +25,22 @@ canvas{display:block;width:100%;height:auto;touch-action:none}
 .badge{padding:7px 11px;border:1px solid #3c5974;border-radius:99px;background:#101d31}
 .controls{display:none;justify-content:center;gap:14px;margin-top:12px}
 .controls button{width:78px;height:55px;border:1px solid #466a8a;border-radius:14px;background:#152b47;color:white;font-size:23px;touch-action:none}
+.sdg-panel{margin-top:13px;padding:14px;border:1px solid #3b5978;border-radius:15px;background:#101b34e8}
+.sdg-panel h2{margin:0 0 4px;color:#b9ffe1;font-size:16px}
+.sdg-panel p{margin:0 0 10px;color:#aabbd8;font-size:12px}
+.sdg-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.sdg{min-width:0;padding:9px 7px;border:1px solid #34516a;border-radius:12px;background:#132740;text-align:center;transition:.2s}
+.sdg.done{border-color:#82f4bd;background:#18443e;box-shadow:0 0 15px #70f4b533}
+.sdg-icon{font-size:21px}.sdg small{display:block;color:#abc4d4;font-size:10px}.sdg b{display:block;margin-top:3px;font-size:12px}
 .toast{position:absolute;top:15px;left:50%;z-index:4;transform:translate(-50%,-10px);opacity:0;padding:9px 16px;border:1px solid #b1ffe5;border-radius:99px;background:#092939ee;color:#fff;font-weight:bold;transition:.2s;pointer-events:none;white-space:nowrap}
 .toast.show{opacity:1;transform:translate(-50%,0)}
-@media(max-width:700px){.wrap{padding:10px}header{display:block}.stats{margin-top:10px}.stat{flex:1;min-width:60px;padding:7px 4px}.stat b{font-size:16px}.bottom{align-items:flex-start;flex-direction:column}.controls{display:flex}}
+@media(max-width:700px){.wrap{padding:10px}header{display:block}.stats{margin-top:10px}.stat{flex:1;min-width:60px;padding:7px 4px}.stat b{font-size:16px}.bottom{align-items:flex-start;flex-direction:column}.controls{display:flex}.sdg-grid{grid-template-columns:repeat(3,1fr)}}
 </style>
 </head>
 <body>
 <main class="wrap">
   <header>
-    <div><h1>그린웨이 레이서</h1><p>SDGs 13 · 친환경 고속도로 질주!</p></div>
+    <div><h1>그린웨이 레이서</h1><p>SDGs 6 · 7 · 11 · 12 · 13 · 15 · 친환경 고속도로 질주!</p></div>
     <div class="stats">
       <div class="stat"><small>거리 점수</small><b id="score">00000</b></div>
       <div class="stat"><small>최고 기록</small><b id="best">00000</b></div>
@@ -49,7 +56,7 @@ canvas{display:block;width:100%;height:auto;touch-action:none}
     <div class="toast" id="toast"></div>
     <div class="overlay" id="overlay"><div class="panel">
       <h2 id="title">지구를 위한 레이스!</h2>
-      <p id="message">차량과 장애물을 피해서 최대한 멀리 달리세요.<br>🌱 친환경 토큰을 모으면 SDGs 포인트와 에코 부스트를 얻어요!</p>
+      <p id="message">차량과 장애물을 피해서 최대한 멀리 달리세요.<br>6가지 SDGs 토큰을 모아 목표를 달성하고 에코 부스트를 얻어요!</p>
       <button class="start" id="start">레이스 시작</button>
       <p style="font-size:12px">조작: ← → 또는 A / D · 모바일은 아래 버튼</p>
     </div></div>
@@ -59,10 +66,24 @@ canvas{display:block;width:100%;height:auto;touch-action:none}
     <span id="status">좌우로 차선을 바꾸며 달려요!</span>
   </div>
   <div class="controls"><button id="left" aria-label="왼쪽">◀</button><button id="boost" aria-label="에코 부스트">⚡</button><button id="right" aria-label="오른쪽">▶</button></div>
+  <section class="sdg-panel">
+    <h2>레이스에서 실천하는 SDGs</h2>
+    <p>각 목표 토큰을 3개 모으면 해당 목표를 달성하고 보너스를 받아요.</p>
+    <div class="sdg-grid" id="sdgGrid"></div>
+  </section>
 </main>
 <script>
 (()=>{
 const c=document.getElementById('road'),ctx=c.getContext('2d'),W=900,H=560;
+const sdgGoals=[
+  {number:6,name:'깨끗한 물',icon:'💧'},
+  {number:7,name:'청정 에너지',icon:'☀️'},
+  {number:11,name:'지속가능한 도시',icon:'🚲'},
+  {number:12,name:'책임 있는 소비',icon:'♻️'},
+  {number:13,name:'기후 행동',icon:'🌱'},
+  {number:15,name:'육상 생태계',icon:'🌳'}
+];
+let goalProgress=sdgGoals.map(()=>0),goalDone=sdgGoals.map(()=>false);
 let lane=1,objects=[],running=false,paused=false,score=0,best=0,eco=0,lives=3,remaining=60,elapsed=0,speed=300,roadOffset=0,spawnTimer=0,last=0,invuln=0,boost=0,boostCharge=0,timer=null,toastTimer;
 try{best=Number(localStorage.getItem('greenwayBest')||0)}catch(e){best=0}
 const $=id=>document.getElementById(id);
@@ -70,7 +91,16 @@ function hud(){
   $('score').textContent=String(Math.floor(score)).padStart(5,'0');$('best').textContent=String(best).padStart(5,'0');
   $('eco').textContent=eco;$('speed').textContent=(speed/300).toFixed(1)+'x';$('lives').textContent='♥'.repeat(lives)+'♡'.repeat(3-lives);
   $('time').textContent=remaining;$('boostStat').textContent='●'.repeat(boostCharge)+'○'.repeat(4-boostCharge);
+  [...$('sdgGrid').children].forEach((el,i)=>{
+    el.classList.toggle('done',goalDone[i]);
+    el.querySelector('b').textContent=goalDone[i]?'달성!':`${goalProgress[i]}/3`;
+  });
 }
+sdgGoals.forEach(goal=>{
+  const card=document.createElement('div');card.className='sdg';
+  card.innerHTML=`<div class="sdg-icon">${goal.icon}</div><small>SDG ${goal.number}</small><b>0/3</b><small>${goal.name}</small>`;
+  $('sdgGrid').appendChild(card);
+});
 function say(text){
   $('status').textContent=text;const el=$('toast');el.textContent=text;el.classList.add('show');
   clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),1250);
@@ -81,7 +111,10 @@ function laneX(which,y){
 }
 function spawn(){
   const laneId=Math.floor(Math.random()*3),roll=Math.random();
-  if(roll<.34)objects.push({type:'eco',lane:laneId,y:-40,emoji:['🌱','☀️','💧'][Math.floor(Math.random()*3)],r:19});
+  if(roll<.38){
+    const goalIndex=Math.floor(Math.random()*sdgGoals.length);
+    objects.push({type:'eco',lane:laneId,y:-40,emoji:sdgGoals[goalIndex].icon,goalIndex,r:19});
+  }
   else objects.push({type:roll<.76?'car':'cone',lane:laneId,y:-65,emoji:roll<.76?'🚙':'🚧',color:['#ff6587','#ffb74d','#9c88ff','#f4f7ff'][Math.floor(Math.random()*4)],r:25});
 }
 function drawRoad(){
@@ -148,9 +181,13 @@ function update(dt){
     if(Math.abs(o.y-454)<36&&o.lane===lane){
       objects.splice(i,1);
       if(o.type==='eco'){
-        eco++;score+=150;boostCharge++;
-        if(boostCharge>=4){boostCharge=4;say('에코 부스트 충전 완료! ⚡ 버튼 또는 Space')}
-        else say(`친환경 토큰 +150 · SDGs ${eco}`);
+        eco++;score+=150;boostCharge=Math.min(4,boostCharge+1);
+        const index=o.goalIndex;goalProgress[index]=Math.min(3,goalProgress[index]+1);
+        if(goalProgress[index]===3&&!goalDone[index]){
+          goalDone[index]=true;score+=300;
+          say(`SDG ${sdgGoals[index].number} 달성! 보너스 +300 🌍`);
+        }else if(boostCharge>=4)say('에코 부스트 충전 완료! ⚡ 버튼 또는 Space');
+        else say(`${sdgGoals[index].icon} SDG ${sdgGoals[index].number} 진행 ${goalProgress[index]}/3`);
         hud();
       }else crash();
     }else if(o.y>620)objects.splice(i,1);
@@ -164,11 +201,11 @@ function finish(won){
   running=false;clearInterval(timer);
   score=Math.floor(score);if(score>best){best=score;try{localStorage.setItem('greenwayBest',String(best))}catch(e){}}
   hud();$('title').textContent=won?'완주 성공! 지구도 웃어요 🌍':'레이스 종료!';
-  $('message').innerHTML=`거리 점수 <b>${score}</b> · SDGs 포인트 <b>${eco}</b><br>친환경 토큰 ${eco}개를 모았어요. 다시 달려 최고 기록을 세워 보세요!`;
+  $('message').innerHTML=`거리 점수 <b>${score}</b> · SDGs 포인트 <b>${eco}</b><br>달성 목표 ${goalDone.filter(Boolean).length}/6 · 친환경 토큰 ${eco}개`;
   $('start').textContent='다시 달리기';$('overlay').classList.remove('hidden');
 }
 function start(){
-  lane=1;objects=[];score=0;eco=0;lives=3;remaining=60;elapsed=0;speed=300;roadOffset=0;spawnTimer=.5;invuln=0;boost=0;boostCharge=0;running=true;paused=false;last=performance.now();hud();
+  lane=1;objects=[];score=0;eco=0;lives=3;remaining=60;elapsed=0;speed=300;roadOffset=0;spawnTimer=.5;invuln=0;boost=0;boostCharge=0;goalProgress=sdgGoals.map(()=>0);goalDone=sdgGoals.map(()=>false);running=true;paused=false;last=performance.now();hud();
   $('overlay').classList.add('hidden');$('status').textContent='가까이 오는 장애물을 피하고 초록 토큰을 모아요!';
   clearInterval(timer);
   timer=setInterval(()=>{if(running&&!paused){remaining--;hud();if(remaining<=0)finish(true)}},1000);
