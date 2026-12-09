@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>플래닛 가디언즈 - SDGs 우주 슈팅</title>
+<title>클린웨이 레이서 - 쓰레기 줍기 레이싱</title>
 <style>
 :root{color-scheme:dark;--mint:#9dffe0;--gold:#ffdf83}
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0,#29466a 0,#132840 52%,#081421 100%);color:#f5fbff;font-family:system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
-.wrap{width:min(1080px,100%);margin:auto;padding:17px}
+.wrap{width:min(1100px,100%);margin:auto;padding:17px}
 header{display:flex;justify-content:space-between;align-items:end;gap:14px;margin-bottom:12px}
-h1{margin:0;color:var(--mint);font-size:clamp(25px,4vw,43px);letter-spacing:1px;white-space:nowrap;text-shadow:0 0 23px #67ffd477}
+h1{margin:0;color:var(--mint);font-size:clamp(26px,4vw,43px);letter-spacing:1px;white-space:nowrap;text-shadow:0 0 23px #67ffd477}
 header p{margin:4px 0 0;color:#b8cce1;font-size:13px}
 .stats{display:flex;gap:7px;flex-wrap:wrap}
 .stat{min-width:76px;padding:8px 9px;border:1px solid #3c5975;border-radius:12px;background:#101d33e8;text-align:center}
@@ -20,170 +20,176 @@ canvas{display:block;width:100%;height:auto;touch-action:none}
 .overlay{position:absolute;inset:0;z-index:3;display:grid;place-items:center;padding:20px;text-align:center;background:#050b19c9;backdrop-filter:blur(5px)}
 .overlay.hidden{display:none}
 .panel{max-width:560px}.panel h2{margin:0;color:#b4ffe1;font-size:clamp(28px,5vw,43px)}.panel p{color:#d2deef;line-height:1.7}
-.start{padding:13px 30px;border:0;border-radius:99px;background:linear-gradient(100deg,#59edbf,#a5f1a4);color:#063128;font-size:16px;font-weight:900;cursor:pointer;box-shadow:0 8px 27px #5bf2dd44}
+.start{padding:13px 30px;border:0;border-radius:99px;background:linear-gradient(100deg,#59edbf,#a5f1a4);color:#063128;font-size:16px;font-weight:900;cursor:pointer;box-shadow:0 8px 27px #53e9bf44}
 .bottom{display:flex;justify-content:space-between;gap:10px;margin-top:10px;color:#c3d6e0;font-size:12px}
 .badge{padding:7px 10px;border:1px solid #3d5d72;border-radius:99px;background:#101d31}
-.controls{display:flex;justify-content:center;align-items:center;gap:10px;margin-top:12px}
-.controls button{min-width:68px;height:53px;border:1px solid #416987;border-radius:13px;background:#142b45;color:white;font-size:21px;touch-action:none}
-.controls .fire{min-width:105px;background:#185348;color:#baffdf;font-size:13px;font-weight:bold}
-.controls .special{min-width:95px;color:#ffe599;font-size:13px;font-weight:bold}
+.controls{display:none;justify-content:center;align-items:center;gap:12px;margin-top:12px}
+.controls button{width:72px;height:53px;border:1px solid #416987;border-radius:13px;background:#142b45;color:white;font-size:22px;touch-action:none}
+.controls .boost{width:105px;color:#fff0a1;font-size:13px;font-weight:bold}
 .missions{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
 .mission{padding:9px;border:1px solid #3b5978;border-radius:12px;background:#101d34;text-align:center}
 .mission span{font-size:18px}.mission small{display:block;color:#afc6d6;font-size:10px}.mission b{display:block;margin-top:3px;font-size:12px}
-@media(max-width:720px){.wrap{padding:10px}header{display:block}.stats{margin-top:10px}.stat{flex:1;min-width:56px;padding:7px 3px}.stat b{font-size:15px}.bottom{flex-direction:column}.controls{gap:5px}.controls button{min-width:58px}.controls .fire{min-width:76px}.controls .special{min-width:74px}.missions{gap:5px}}
+.toast{position:absolute;top:15px;left:50%;z-index:4;transform:translate(-50%,-10px);opacity:0;padding:9px 16px;border:1px solid #b1ffe5;border-radius:99px;background:#092939ee;color:#fff;font-weight:bold;transition:.2s;pointer-events:none;white-space:nowrap}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:850px){.wrap{padding:10px}header{display:block}.stats{margin-top:10px}.stat{flex:1;min-width:55px;padding:7px 3px}.stat b{font-size:15px}.bottom{flex-direction:column}.controls{display:flex}.missions{gap:5px}}
+@media(max-width:520px){h1{font-size:27px}.missions{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 <main class="wrap">
   <header>
-    <div><h1>플래닛 가디언즈</h1><p>SDGs 우주 방위대 · 오염 군단으로부터 지구를 지켜라!</p></div>
+    <div><h1>클린웨이 레이서</h1><p>SDGs 친환경 레이싱 · 달리며 도로 위 쓰레기를 수거!</p></div>
     <div class="stats">
-      <div class="stat"><small>점수</small><b id="score">0000</b></div>
-      <div class="stat"><small>최고 기록</small><b id="best">0000</b></div>
-      <div class="stat"><small>웨이브</small><b id="wave">1</b></div>
-      <div class="stat"><small>에코 에너지</small><b id="energy">0%</b></div>
-      <div class="stat"><small>남은 시간</small><b id="time">60</b></div>
-      <div class="stat"><small>실드</small><b id="health">♥♥♥</b></div>
+      <div class="stat"><small>점수</small><b id="score">00000</b></div>
+      <div class="stat"><small>최고 기록</small><b id="best">00000</b></div>
+      <div class="stat"><small>수거</small><b id="trash">0</b></div>
+      <div class="stat"><small>니트로</small><b id="nitro">0%</b></div>
+      <div class="stat"><small>시간</small><b id="time">60</b></div>
+      <div class="stat"><small>차체</small><b id="lives">♥♥♥</b></div>
     </div>
   </header>
   <section class="game">
-    <canvas id="space" width="900" height="560" aria-label="오염 적을 쏘고 지구를 보호하는 우주 슈팅 게임"></canvas>
+    <canvas id="road" width="900" height="560" aria-label="도로 위 쓰레기를 줍고 차량을 피하는 레이싱 게임"></canvas>
+    <div class="toast" id="toast"></div>
     <div class="overlay" id="overlay"><div class="panel">
-      <h2 id="title">지구 방위대 출격!</h2>
-      <p id="message">오염 운석과 공장을 격추하고 🌱 에코 에너지를 모으세요.<br>보스가 나타나면 집중 공격! 특수 공격으로 화면의 적을 쓸어버리세요.</p>
-      <button class="start" id="start">출격하기</button>
-      <p style="font-size:12px">이동: ← → / A D · 발사: Space · 특수 공격: Shift</p>
+      <h2 id="title">깨끗한 도로를 향해 출발!</h2>
+      <p id="message">차선을 바꾸며 쓰레기를 주워 점수를 얻고, 차량과 바리케이드를 피하세요.<br>쓰레기 5개를 모으면 니트로가 충전돼요!</p>
+      <button class="start" id="start">레이스 시작</button>
+      <p style="font-size:12px">조작: ← → 또는 A / D · 니트로: Space · 모바일은 아래 버튼</p>
     </div></div>
   </section>
   <div class="controls">
-    <button id="left" aria-label="왼쪽">◀</button><button id="right" aria-label="오른쪽">▶</button>
-    <button class="fire" id="fire">🚀 발사</button><button class="special" id="special">🌿 특수 0%</button>
+    <button id="left" aria-label="왼쪽">◀</button><button class="boost" id="boost">⚡ 니트로 0%</button><button id="right" aria-label="오른쪽">▶</button>
   </div>
   <div class="bottom">
-    <span class="badge">SDG 7 청정 에너지 · SDG 12 책임 소비 · SDG 13 기후 행동</span>
-    <span id="status">오염 적을 격추하고 에너지를 모아요!</span>
+    <span class="badge">🚗 장애물 회피 · 🧴 쓰레기 수거 · ⚡ 니트로 부스트</span>
+    <span id="status">깨끗한 주행으로 SDGs 포인트를 모아요!</span>
   </div>
   <div class="missions">
-    <div class="mission"><span>♻️</span><small>SDG 12 · 오염 격추</small><b id="recycle">0</b></div>
-    <div class="mission"><span>☀️</span><small>SDG 7 · 에너지 수집</small><b id="clean">0</b></div>
-    <div class="mission"><span>🌍</span><small>SDG 13 · 보스 격퇴</small><b id="bossCount">0</b></div>
+    <div class="mission"><span>♻️</span><small>SDG 12 · 책임 있는 소비</small><b id="plastic">플라스틱 0 / 5</b></div>
+    <div class="mission"><span>🛣️</span><small>SDG 11 · 깨끗한 도시</small><b id="clean">쓰레기 0 / 15</b></div>
+    <div class="mission"><span>🌱</span><small>SDG 13 · 친환경 주행</small><b id="eco">친환경 토큰 0</b></div>
   </div>
 </main>
 <script>
 (()=>{
-const c=document.getElementById('space'),ctx=c.getContext('2d'),W=900,H=560,$=id=>document.getElementById(id);
-let player={x:450,y:482,r:20},keys={},enemies=[],shots=[],enemyShots=[],orbs=[],particles=[],stars=[];
-let score=0,best=0,energy=0,health=3,wave=1,recycle=0,clean=0,bossCount=0,remaining=60,elapsed=0,last=0;
-let running=false,invuln=0,spawnTimer=0,fireTimer=0,boss=null,bossTimer=17,timer=null,toastTimer=null;
-try{best=Number(localStorage.getItem('planetGuardBest')||0)}catch(e){best=0}
-for(let i=0;i<95;i++)stars.push({x:Math.random()*W,y:Math.random()*H,r:.5+Math.random()*1.7,s:10+Math.random()*35});
+const c=document.getElementById('road'),ctx=c.getContext('2d'),W=900,H=560,$=id=>document.getElementById(id);
+const litter=[
+  {emoji:'🧴',name:'플라스틱 병',plastic:true},
+  {emoji:'🥤',name:'일회용 컵',plastic:true},
+  {emoji:'🛍️',name:'비닐봉지',plastic:true},
+  {emoji:'🥫',name:'음료 캔'},
+  {emoji:'📦',name:'종이 상자'}
+];
+let lane=1,objects=[],particles=[],running=false,score=0,best=0,lives=3,remaining=60,elapsed=0,speed=300,roadOffset=0,spawnTimer=.45,last=0,invuln=0,nitro=0,boost=0,trashCount=0,plasticCount=0,ecoCount=0,timer=null,toastTimer=null;
+try{best=Number(localStorage.getItem('cleanwayBest')||0)}catch(e){best=0}
 function hud(){
-  $('score').textContent=String(score).padStart(4,'0');$('best').textContent=String(best).padStart(4,'0');
-  $('wave').textContent=wave;$('energy').textContent=energy+'%';$('time').textContent=remaining;
-  $('health').textContent='♥'.repeat(health)+'♡'.repeat(3-health);
-  $('recycle').textContent=recycle+' 오염 제거';$('clean').textContent=clean+'개 수집';$('bossCount').textContent=bossCount+' 격퇴';
-  $('special').textContent=`🌿 특수 ${energy}%`;
+  $('score').textContent=String(Math.floor(score)).padStart(5,'0');$('best').textContent=String(best).padStart(5,'0');
+  $('trash').textContent=trashCount;$('nitro').textContent=nitro+'%';$('time').textContent=remaining;
+  $('lives').textContent='♥'.repeat(lives)+'♡'.repeat(3-lives);$('boost').textContent=nitro>=100?'⚡ 부스트!':`⚡ 니트로 ${nitro}%`;
+  $('plastic').textContent=`플라스틱 ${Math.min(plasticCount,5)} / 5`;
+  $('clean').textContent=`쓰레기 ${Math.min(trashCount,15)} / 15`;
+  $('eco').textContent=`친환경 토큰 ${ecoCount}`;
 }
 function say(text){
   $('status').textContent=text;const el=$('toast');el.textContent=text;el.classList.add('show');
-  clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),1050);
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),1150);
 }
-function burst(x,y,color){
-  for(let i=0;i<12;i++){const a=Math.random()*Math.PI*2,s=40+Math.random()*180;particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,r:2+Math.random()*4,life:.65,color})}
+function laneX(which,y){
+  const d=Math.max(0,Math.min(1,(y-70)/490)),half=40+225*d;
+  return 450+(which-1)*half*.65;
 }
-function spawnEnemy(){
-  const isArmored=Math.random()<Math.min(.3,.08+wave*.025),types=['🏭','🛢️','☁️','🧴'];
-  enemies.push({x:55+Math.random()*(W-110),y:-35,hp:isArmored?2:1,maxHp:isArmored?2:1,speed:70+wave*11+Math.random()*45,drift:(Math.random()-.5)*48,emoji:types[Math.floor(Math.random()*types.length)],r:isArmored?25:20,phase:Math.random()*7});
+function spawn(){
+  const laneId=Math.floor(Math.random()*3),r=Math.random();
+  if(r<.48){
+    const item=litter[Math.floor(Math.random()*litter.length)];
+    objects.push({kind:'trash',lane:laneId,y:-38,r:19,item,phase:Math.random()*6});
+  }else objects.push({kind:r<.82?'car':'barrier',lane:laneId,y:-65,r:27,color:['#ff5e7d','#ffb74d','#9e87ff','#f2f7ff'][Math.floor(Math.random()*4)]});
+  if(Math.random()<.12){
+    const second=(laneId+1+Math.floor(Math.random()*2))%3;
+    objects.push({kind:'eco',lane:second,y:-75,r:18,emoji:'🌱',phase:Math.random()*6});
+  }
 }
-function spawnOrb(x,y){
-  const emoji=['🌱','☀️','💧','♻️'][Math.floor(Math.random()*4)];
-  orbs.push({x,y,emoji,vy:65+Math.random()*35,r:15,phase:Math.random()*6});
+function road(){
+  const sky=ctx.createLinearGradient(0,0,0,180);sky.addColorStop(0,'#1b2c51');sky.addColorStop(.7,'#59677c');sky.addColorStop(1,'#c28e68');ctx.fillStyle=sky;ctx.fillRect(0,0,W,180);
+  ctx.fillStyle='#ffe3a2';ctx.shadowColor='#ffe3a2';ctx.shadowBlur=35;ctx.beginPath();ctx.arc(730,92,32,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
+  const ground=ctx.createLinearGradient(0,140,0,H);ground.addColorStop(0,'#405649');ground.addColorStop(1,'#1f372f');ctx.fillStyle=ground;ctx.fillRect(0,140,W,H-140);
+  for(let i=0;i<20;i++){
+    const side=i%2?1:-1,y=125+(i*71+roadOffset*.65)%540,d=Math.max(.08,(y-70)/490),x=450+side*(85+d*290);
+    ctx.fillStyle=i%3?'#1e644e':'#2b795e';ctx.beginPath();ctx.arc(x,y,8+d*11,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#6fc783';ctx.beginPath();ctx.arc(x-4,y-4,5+d*3,0,Math.PI*2);ctx.fill();
+  }
+  ctx.fillStyle='#141b24';ctx.beginPath();ctx.moveTo(405,75);ctx.lineTo(495,75);ctx.lineTo(755,H);ctx.lineTo(145,H);ctx.closePath();ctx.fill();
+  const asphalt=ctx.createLinearGradient(0,80,0,H);asphalt.addColorStop(0,'#626974');asphalt.addColorStop(1,'#252b33');ctx.fillStyle=asphalt;ctx.beginPath();ctx.moveTo(412,78);ctx.lineTo(488,78);ctx.lineTo(720,H);ctx.lineTo(180,H);ctx.closePath();ctx.fill();
+  ctx.strokeStyle='#e7e8e088';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(412,78);ctx.lineTo(180,H);ctx.moveTo(488,78);ctx.lineTo(720,H);ctx.stroke();
+  for(let i=0;i<19;i++){
+    const p=((i/19+roadOffset/600)%1),t=p*p,y=78+t*482,half=38+225*t,dash=5+40*t;
+    ctx.fillStyle='#e1e4dc';ctx.fillRect(450-half/3-2,y,4,dash);ctx.fillRect(450+half/3-2,y,4,dash);
+    ctx.fillStyle=i%2?'#e6534c':'#f3e5b3';ctx.fillRect(450-half-7,y,6,dash*.7);ctx.fillRect(450+half+1,y,6,dash*.7);
+  }
+  if(boost>0){ctx.globalAlpha=.2;ctx.fillStyle='#62faff';ctx.beginPath();ctx.moveTo(412,78);ctx.lineTo(488,78);ctx.lineTo(720,H);ctx.lineTo(180,H);ctx.closePath();ctx.fill();ctx.globalAlpha=1}
 }
-function shoot(){
-  shots.push({x:player.x-9,y:player.y-22,vy:-490,r:5});
-  shots.push({x:player.x+9,y:player.y-22,vy:-490,r:5});
-}
-function useSpecial(){
-  if(!running||energy<100)return;
-  energy=0;let hit=0;
-  enemies.forEach(e=>{burst(e.x,e.y,'#a4ffcf');score+=100;recycle++;hit++});
-  enemies=[];enemyShots=[];if(boss){boss.hp-=5;if(boss.hp<=0)defeatBoss()}
-  health=Math.min(3,health+1);say(`에코 펄스! 오염 ${hit}개 제거 · 실드 회복 🌿`);hud();
+function drawCar(x,y,color,hero=false,scale=1){
+  ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);
+  ctx.fillStyle='#080d16aa';ctx.beginPath();ctx.ellipse(0,10,31,45,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#151a21';ctx.fillRect(-28,-34,9,24);ctx.fillRect(19,-34,9,24);ctx.fillRect(-28,17,9,24);ctx.fillRect(19,17,9,24);
+  const g=ctx.createLinearGradient(-24,-20,25,20);g.addColorStop(0,hero?'#c9ffff':color);g.addColorStop(.4,color);g.addColorStop(1,hero?'#078b9f':'#252b3d');
+  ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(-18,-42);ctx.quadraticCurveTo(0,-49,18,-42);ctx.lineTo(25,-18);ctx.lineTo(22,34);ctx.quadraticCurveTo(0,45,-22,34);ctx.lineTo(-25,-18);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#79cad8';ctx.beginPath();ctx.moveTo(-15,-35);ctx.lineTo(15,-35);ctx.lineTo(12,-8);ctx.quadraticCurveTo(0,-2,-12,-8);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#fff4c2';ctx.fillRect(-19,-40,8,5);ctx.fillRect(11,-40,8,5);ctx.fillStyle='#fa5668';ctx.fillRect(-18,34,8,5);ctx.fillRect(10,34,8,5);
+  if(hero){ctx.strokeStyle='#a5fff0';ctx.lineWidth=2;ctx.shadowColor='#7dffe5';ctx.shadowBlur=18;ctx.strokeRect(-27,-46,54,92)}
+  ctx.restore();
 }
 function draw(){
-  const bg=ctx.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#101d3c');bg.addColorStop(.58,'#172d4a');bg.addColorStop(1,'#0b2637');ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
-  stars.forEach(s=>{s.y+=s.s*.016;if(s.y>H)s.y=0;ctx.fillStyle=`rgba(220,245,255,${.35+Math.sin(elapsed*3+s.x)*.3})`;ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fill()});
-  ctx.save();ctx.translate(450,322);ctx.shadowColor='#36daaa';ctx.shadowBlur=28;
-  const earth=ctx.createRadialGradient(-35,-44,8,0,0,160);earth.addColorStop(0,'#8df1ff');earth.addColorStop(.4,'#268cc1');earth.addColorStop(1,'#15377c');
-  ctx.fillStyle=earth;ctx.beginPath();ctx.arc(0,0,145,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
-  ctx.fillStyle='#56bc76';ctx.beginPath();ctx.ellipse(-54,-36,38,21,-.5,0,Math.PI*2);ctx.ellipse(39,29,53,28,.4,0,Math.PI*2);ctx.ellipse(12,-83,24,13,.4,0,Math.PI*2);ctx.fill();
-  ctx.strokeStyle='#9fffe666';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(0,0,171,45,-.2,0,Math.PI*2);ctx.stroke();ctx.restore();
-  shots.forEach(s=>{ctx.shadowColor='#abffe4';ctx.shadowBlur=16;ctx.fillStyle='#b8ffe6';ctx.fillRect(s.x-3,s.y-10,6,20);ctx.shadowBlur=0});
-  enemies.forEach(e=>{
-    ctx.save();ctx.translate(e.x,e.y);ctx.rotate(Math.sin(e.phase)*.12);ctx.shadowColor='#ff805c';ctx.shadowBlur=15;
-    ctx.font=`${e.r*2}px system-ui`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(e.emoji,0,0);ctx.restore();
-    if(e.maxHp>1){ctx.fillStyle='#2d1f2b';ctx.fillRect(e.x-20,e.y-e.r-10,40,5);ctx.fillStyle='#ff806e';ctx.fillRect(e.x-20,e.y-e.r-10,40*(e.hp/e.maxHp),5)}
+  road();
+  objects.sort((a,b)=>a.y-b.y).forEach(o=>{
+    const x=laneX(o.lane,o.y),depth=.35+.65*Math.max(0,Math.min(1,(o.y+35)/595));
+    if(o.kind==='car')drawCar(x,o.y,o.color,false,depth);
+    else if(o.kind==='trash'){
+      ctx.save();ctx.translate(x,o.y+Math.sin(elapsed*5+o.phase)*4);ctx.shadowColor='#fff0a0';ctx.shadowBlur=18;
+      ctx.fillStyle='#d9b962';ctx.beginPath();ctx.arc(0,0,o.r*depth,0,Math.PI*2);ctx.fill();
+      ctx.font=`${25*depth}px system-ui`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(o.item.emoji,0,0);ctx.restore();
+    }else if(o.kind==='eco'){
+      ctx.save();ctx.translate(x,o.y+Math.sin(elapsed*5+o.phase)*4);ctx.shadowColor='#9affc4';ctx.shadowBlur=20;
+      ctx.fillStyle='#249567cc';ctx.beginPath();ctx.arc(0,0,o.r*depth,0,Math.PI*2);ctx.fill();
+      ctx.font=`${24*depth}px system-ui`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(o.emoji,0,0);ctx.restore();
+    }else{
+      ctx.save();ctx.translate(x,o.y);ctx.scale(depth,depth);ctx.fillStyle='#414b56';ctx.fillRect(-31,-18,62,36);ctx.fillStyle='#ffcb59';
+      ctx.beginPath();ctx.moveTo(-25,13);ctx.lineTo(-14,-13);ctx.lineTo(-5,-13);ctx.lineTo(-16,13);ctx.fill();
+      ctx.beginPath();ctx.moveTo(2,13);ctx.lineTo(13,-13);ctx.lineTo(22,-13);ctx.lineTo(11,13);ctx.fill();ctx.restore();
+    }
   });
-  enemyShots.forEach(s=>{ctx.fillStyle='#ff735e';ctx.shadowColor='#ff644e';ctx.shadowBlur=12;ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0});
-  orbs.forEach(o=>{ctx.save();ctx.translate(o.x,o.y);ctx.rotate(Math.sin(o.phase)*.12);ctx.shadowColor='#a4ffcf';ctx.shadowBlur=21;ctx.fillStyle='#35b879cc';ctx.beginPath();ctx.arc(0,0,o.r,0,Math.PI*2);ctx.fill();ctx.font='20px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(o.emoji,0,0);ctx.restore()});
+  const py=454,px=laneX(lane,py);
+  if(invuln<=0||Math.floor(elapsed*14)%2===0)drawCar(px,py,'#24d9d4',true,.95);
   particles.forEach(p=>{ctx.globalAlpha=Math.max(0,p.life);ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1});
-  if(boss){
-    ctx.save();ctx.translate(boss.x,boss.y);ctx.shadowColor='#ff554f';ctx.shadowBlur=30;ctx.font='76px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('🏭',0,0);ctx.restore();
-    ctx.fillStyle='#271e31';ctx.fillRect(305,48,290,13);ctx.fillStyle='#ff716c';ctx.fillRect(305,48,290*Math.max(0,boss.hp/boss.maxHp),13);
-    ctx.fillStyle='#fff';ctx.font='bold 12px system-ui';ctx.textAlign='center';ctx.fillText('POLLUTION BOSS',450,43);
-  }
-  if(invuln<=0||Math.floor(elapsed*14)%2===0){
-    ctx.save();ctx.translate(player.x,player.y);ctx.shadowColor='#8cffe1';ctx.shadowBlur=25;
-    ctx.fillStyle='#9bfff0';ctx.beginPath();ctx.moveTo(0,-29);ctx.lineTo(24,22);ctx.lineTo(0,13);ctx.lineTo(-24,22);ctx.closePath();ctx.fill();
-    ctx.fillStyle='#2285b0';ctx.beginPath();ctx.moveTo(0,-17);ctx.lineTo(9,8);ctx.lineTo(0,4);ctx.lineTo(-9,8);ctx.closePath();ctx.fill();
-    ctx.fillStyle='#fff0a1';ctx.beginPath();ctx.moveTo(-10,22);ctx.lineTo(0,39+Math.random()*5);ctx.lineTo(10,22);ctx.fill();ctx.restore();
-  }
-  ctx.fillStyle='#e2f8f2';ctx.font='bold 12px system-ui';ctx.textAlign='left';ctx.fillText('PLANET DEFENSE SYSTEM',24,H-20);
+  if(boost>0){ctx.fillStyle='#c9ffff';ctx.font='bold 14px system-ui';ctx.textAlign='center';ctx.fillText('NITRO BOOST!',px,py-60)}
 }
-function damage(){
-  if(invuln>0)return;health--;invuln=1.35;burst(player.x,player.y,'#ff7783');say('실드 피격! 움직여서 피하세요');hud();
-  if(health<=0)finish(false);
+function crash(){
+  if(invuln>0||boost>0)return;lives--;invuln=1.5;say('충돌! 차선을 바꿔 피하세요');hud();
+  if(lives<=0)finish(false);
 }
-function defeatBoss(){
-  if(!boss)return;burst(boss.x,boss.y,'#ffe68a');score+=1200;bossCount++;boss=null;energy=Math.min(100,energy+35);say('보스 격파! +1200 · 지구가 안전해요 🌍');hud();
+function boostNow(){
+  if(!running||nitro<100)return;
+  nitro=0;boost=2.7;invuln=Math.max(invuln,2.7);score+=100;say('니트로 부스트! 🚀');hud();
 }
 function update(dt){
-  elapsed+=dt;if(invuln>0)invuln-=dt;
-  wave=1+Math.floor(elapsed/12);$('wave').textContent=wave;
-  const move=(keys.ArrowRight||keys.d?1:0)-(keys.ArrowLeft||keys.a?1:0);
-  player.x=Math.max(40,Math.min(W-40,player.x+move*440*dt));
-  const vertical=(keys.ArrowDown||keys.s?1:0)-(keys.ArrowUp||keys.w?1:0);
-  player.y=Math.max(350,Math.min(510,player.y+vertical*300*dt));
-  if(keys.Space&&elapsed-fireTimer>.19){shoot();fireTimer=elapsed}
-  spawnTimer-=dt;if(spawnTimer<=0){spawnEnemy();spawnTimer=Math.max(.36,.95-wave*.07)*(Math.random()*.35+.8)}
-  if(Math.random()<dt*.035)spawnOrb(60+Math.random()*(W-120),-20);
-  if(elapsed>=bossTimer&&!boss){boss={x:450,y:100,hp:14,maxHp:14,dir:1,shot:0};bossTimer=elapsed+22;say('거대 오염 공장 출현! 집중 공격하세요!')}
-  shots.forEach(s=>s.y+=s.vy*dt);shots=shots.filter(s=>s.y>-25);
-  for(let i=enemies.length-1;i>=0;i--){
-    const e=enemies[i];e.y+=e.speed*dt;e.x+=Math.sin(elapsed*2+e.phase)*e.drift*dt;e.phase+=dt;
-    if(e.y>H-42){enemies.splice(i,1);score+=0;damage();continue}
-    for(let j=shots.length-1;j>=0;j--){
-      if(Math.hypot(e.x-shots[j].x,e.y-shots[j].y)<e.r+8){
-        shots.splice(j,1);e.hp--;burst(e.x,e.y,'#ffc66d');
-        if(e.hp<=0){enemies.splice(i,1);score+=100;recycle++;energy=Math.min(100,energy+6);if(Math.random()<.22)spawnOrb(e.x,e.y);hud()}
-        break;
-      }
-    }
-    if(enemies[i]&&Math.hypot(player.x-e.x,player.y-e.y)<player.r+e.r*.7){enemies.splice(i,1);damage()}
+  elapsed+=dt;if(invuln>0)invuln-=dt;if(boost>0)boost-=dt;
+  speed=Math.min(780,300+score*.35+(boost>0?220:0));roadOffset=(roadOffset+speed*dt)%600;
+  score+=dt*16;spawnTimer-=dt;
+  if(spawnTimer<=0){spawn();spawnTimer=Math.max(.45,1.02-score/3200)*(.8+Math.random()*.4)}
+  for(let i=objects.length-1;i>=0;i--){
+    const o=objects[i];o.y+=speed*(o.kind==='trash'||o.kind==='eco'?.82:1)*dt;
+    if(Math.abs(o.y-454)<38&&o.lane===lane){
+      objects.splice(i,1);
+      if(o.kind==='trash'){
+        trashCount++;score+=180;nitro=Math.min(100,nitro+20);if(o.item.plastic)plasticCount++;
+        say(`${o.item.emoji} ${o.item.name} 수거! +180 · 니트로 ${nitro}%`);hud();
+      }else if(o.kind==='eco'){
+        ecoCount++;score+=250;nitro=Math.min(100,nitro+35);say('🌱 친환경 토큰! SDGs 포인트 +250');hud();
+      }else crash();
+    }else if(o.y>620)objects.splice(i,1);
   }
-  if(boss){
-    boss.x+=boss.dir*(85+wave*5)*dt;if(boss.x>790||boss.x<110)boss.dir*=-1;boss.shot-=dt;
-    if(boss.shot<=0){const dx=player.x-boss.x,dy=player.y-boss.y,len=Math.hypot(dx,dy)||1;enemyShots.push({x:boss.x,y:boss.y+25,vx:dx/len*150,vy:dy/len*150,r:8});boss.shot=.8}
-    for(let j=shots.length-1;j>=0;j--)if(Math.hypot(shots[j].x-boss.x,shots[j].y-boss.y)<50){shots.splice(j,1);boss.hp--;if(boss.hp<=0){defeatBoss();break}}
-  }
-  enemyShots.forEach(s=>{s.x+=s.vx*dt;s.y+=s.vy*dt});enemyShots=enemyShots.filter(s=>s.y<H+20&&s.x>-20&&s.x<W+20);
-  for(let i=enemyShots.length-1;i>=0;i--)if(Math.hypot(enemyShots[i].x-player.x,enemyShots[i].y-player.y)<player.r+enemyShots[i].r){enemyShots.splice(i,1);damage()}
-  for(let i=orbs.length-1;i>=0;i--){
-    const o=orbs[i];o.y+=o.vy*dt;o.phase+=dt*3;
-    if(Math.hypot(o.x-player.x,o.y-player.y)<player.r+o.r){orbs.splice(i,1);energy=Math.min(100,energy+25);clean++;score+=80;say(`${o.emoji} SDGs 에너지 +25%`);hud()}
-    else if(o.y>H+30)orbs.splice(i,1);
-  }
-  particles=particles.filter(p=>p.life>0);particles.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt;p.vx*=.99;p.vy*=.99});
+  particles=particles.filter(p=>p.life>0);particles.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt});
 }
 function frame(t){
   if(!running)return;const dt=Math.min((t-last)/1000,.04);last=t;update(dt);draw();
@@ -191,29 +197,28 @@ function frame(t){
 }
 function finish(won){
   running=false;clearInterval(timer);score=Math.floor(score);
-  if(score>best){best=score;try{localStorage.setItem('planetGuardBest',String(best))}catch(e){}}
-  hud();$('title').textContent=won?'지구 방어 성공! 🌍':'지구가 위험해!';
-  $('message').innerHTML=`점수 <b>${score}</b> · 오염 격추 ${recycle} · 에너지 수집 ${clean}<br>보스 격파 ${bossCount}회 · ${won?'훌륭한 방어 작전!':'다시 출격해 기록에 도전하세요!'}`;
-  $('start').textContent='다시 출격';$('overlay').classList.remove('hidden');
+  if(score>best){best=score;try{localStorage.setItem('cleanwayBest',String(best))}catch(e){}}
+  hud();$('title').textContent=won?'완주 성공! 🏁':'레이스 종료!';
+  $('message').innerHTML=`점수 <b>${score}</b> · 쓰레기 수거 <b>${trashCount}</b>개 · 플라스틱 <b>${plasticCount}</b>개<br>SDGs 포인트 ${ecoCount} · ${won?'깨끗한 도로를 만들었어요!':'다시 달려 기록을 갱신하세요!'}`;
+  $('start').textContent='다시 달리기';$('overlay').classList.remove('hidden');
 }
 function start(){
-  player={x:450,y:482,r:20};enemies=[];shots=[];enemyShots=[];orbs=[];particles=[];score=0;energy=0;health=3;wave=1;recycle=0;clean=0;bossCount=0;remaining=60;elapsed=0;spawnTimer=.45;fireTimer=0;boss=null;bossTimer=17;running=true;hud();
-  $('title').textContent='지구 방위대 출격!';$('start').textContent='출격하기';$('overlay').classList.add('hidden');
-  $('status').textContent='오염 적을 격추하고 에너지를 모아요!';
+  lane=1;objects=[];particles=[];score=0;lives=3;remaining=60;elapsed=0;speed=300;roadOffset=0;spawnTimer=.45;invuln=0;nitro=0;boost=0;trashCount=0;plasticCount=0;ecoCount=0;running=true;hud();
+  $('title').textContent='깨끗한 도로를 향해 출발!';$('start').textContent='레이스 시작';$('overlay').classList.add('hidden');
+  $('status').textContent='쓰레기를 줍고 차량을 피해 달리세요!';
   clearInterval(timer);timer=setInterval(()=>{if(running){remaining--;hud();if(remaining<=0)finish(true)}},1000);
   last=performance.now();requestAnimationFrame(frame);
 }
+function move(dir){if(running)lane=Math.max(0,Math.min(2,lane+dir))}
 function keyDown(e){
-  const valid=['ArrowLeft','ArrowRight','ArrowUp','ArrowDown',' ','a','A','d','D','s','S','w','W','Shift'];
-  if(valid.includes(e.key))e.preventDefault();keys[e.key]=true;if(e.key===' ')keys.Space=true;
-  if((e.key==='Shift'||e.key==='x'||e.key==='X')&&!e.repeat)useSpecial();
+  if(['ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();
+  if((e.key==='ArrowLeft'||e.key==='a'||e.key==='A')&&!e.repeat)move(-1);
+  if((e.key==='ArrowRight'||e.key==='d'||e.key==='D')&&!e.repeat)move(1);
+  if((e.key===' '||e.key==='Shift')&&!e.repeat)boostNow();
   if(e.key==='Enter'&&!running)start();
 }
-document.addEventListener('keydown',keyDown);document.addEventListener('keyup',e=>{keys[e.key]=false;if(e.key===' ')keys.Space=false});
-$('start').onclick=start;$('left').onpointerdown=()=>keys.ArrowLeft=true;$('left').onpointerup=()=>keys.ArrowLeft=false;
-$('right').onpointerdown=()=>keys.ArrowRight=true;$('right').onpointerup=()=>keys.ArrowRight=false;
-$('fire').onpointerdown=e=>{e.preventDefault();keys.Space=true};['pointerup','pointerleave','pointercancel'].forEach(ev=>$('fire').addEventListener(ev,()=>keys.Space=false));
-$('special').onclick=useSpecial;
+document.addEventListener('keydown',keyDown);
+$('start').onclick=start;$('left').onclick=()=>move(-1);$('right').onclick=()=>move(1);$('boost').onclick=boostNow;
 hud();draw();
 })();
 </script>
