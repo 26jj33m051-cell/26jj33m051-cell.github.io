@@ -3,302 +3,216 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>비치 클린업 히어로 - 해변 쓰레기 줍기</title>
+<title>에코 임팩트! - SDGs 액션 게임</title>
 <style>
 :root{color-scheme:dark;--mint:#9dffe0;--gold:#ffdf83}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0,#286374 0,#153647 50%,#081923 100%);color:#f5ffff;font-family:system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
-.wrap{width:min(1100px,100%);margin:auto;padding:17px}
-header{display:flex;justify-content:space-between;align-items:end;gap:14px;margin-bottom:12px}
-h1{margin:0;color:var(--mint);font-size:clamp(28px,5vw,47px);letter-spacing:1px;text-shadow:0 0 23px #6bffc855}
-header p{margin:4px 0 0;color:#c0dce1;font-size:13px}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0,#29466a 0,#132840 52%,#081421 100%);color:#f5fbff;font-family:system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.wrap{width:min(980px,100%);margin:auto;padding:18px}
+header{display:flex;justify-content:space-between;align-items:end;gap:14px;margin-bottom:14px}
+h1{margin:0;color:var(--mint);font-size:clamp(28px,5vw,47px);letter-spacing:1px;text-shadow:0 0 23px #67ffd477}
+header p{margin:4px 0 0;color:#b8cce1;font-size:13px}
 .stats{display:flex;gap:7px;flex-wrap:wrap}
-.stat{min-width:78px;padding:8px 10px;border:1px solid #3b697a;border-radius:12px;background:#102d3ce8;text-align:center}
-.stat small{display:block;color:#b1d1d9;font-size:10px}.stat b{font-size:18px}
-.game{position:relative;overflow:hidden;border:2px solid #43879a;border-radius:19px;background:#1689a3;box-shadow:0 18px 55px #03151caa}
-canvas{display:block;width:100%;height:auto;touch-action:none}
-.overlay{position:absolute;inset:0;z-index:3;display:grid;place-items:center;padding:20px;text-align:center;background:#061925c9;backdrop-filter:blur(5px)}
+.stat{min-width:78px;padding:8px 10px;border:1px solid #3c5975;border-radius:12px;background:#101d33e8;text-align:center}
+.stat small{display:block;color:#aabed2;font-size:10px}.stat b{font-size:18px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:13px;align-items:start}
+.arena,.card{border:1px solid #3c6174;border-radius:17px;background:#10273aeF;box-shadow:0 15px 40px #02071166}
+.arena{padding:15px}
+.arena-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;color:#c5d9e3;font-size:13px}
+.arena-top b{color:var(--gold)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.hole{position:relative;display:grid;place-items:center;aspect-ratio:1.12;border:1px solid #4f727d;border-radius:18px;background:radial-gradient(ellipse,#091722 0,#163b47 56%,#346451 58%,#204c43 100%);color:white;cursor:pointer;overflow:hidden;box-shadow:inset 0 6px 12px #0005,0 4px 0 #091a26;transition:transform .1s}
+.hole:hover{filter:brightness(1.12)}
+.hole:active{transform:scale(.96)}
+.hole .item{font-size:clamp(34px,7vw,62px);filter:drop-shadow(0 5px 4px #0006);animation:pop .18s ease-out}
+.hole.pollution{border-color:#ff9b72;box-shadow:0 0 16px #f4735655,inset 0 6px 12px #0005,0 4px 0 #091a26}
+.hole.nature{border-color:#91e6ad;box-shadow:0 0 13px #78e7a744,inset 0 6px 12px #0005,0 4px 0 #091a26}
+.hole.bonus{border-color:#fff18a;box-shadow:0 0 23px #fff18a88,inset 0 6px 12px #0005,0 4px 0 #091a26;animation:glow .7s infinite alternate}
+.hole.empty{cursor:default}
+.hole .label{position:absolute;bottom:8px;left:0;right:0;color:#d9e9e9;font-size:11px;text-shadow:0 1px 3px #000}
+@keyframes pop{from{transform:translateY(25px) scale(.5);opacity:.2}to{transform:translateY(0) scale(1);opacity:1}}
+@keyframes glow{to{filter:brightness(1.3)}}
+.side{display:flex;flex-direction:column;gap:11px}
+.card{padding:13px}
+.card h2{margin:0 0 9px;color:#baffdf;font-size:15px}
+.goal{margin:8px 0}.goal-line{display:flex;justify-content:space-between;gap:8px;color:#d2e3eb;font-size:12px}
+.goal-line b{color:var(--gold)}
+.track{height:8px;margin-top:5px;border-radius:99px;background:#233e50;overflow:hidden}
+.track i{display:block;width:0;height:100%;border-radius:99px;background:linear-gradient(90deg,#61eab8,#fff08b);transition:width .25s}
+.mission{color:#c7dce5;font-size:13px;line-height:1.55}
+.tip{padding:9px;border-radius:11px;background:#173548;color:#ccdee7;font-size:12px;line-height:1.5}
+.overlay{position:fixed;inset:0;z-index:5;display:grid;place-items:center;padding:20px;background:#06111fcf;backdrop-filter:blur(7px)}
 .overlay.hidden{display:none}
-.panel{max-width:560px}.panel h2{margin:0;color:#baffdf;font-size:clamp(28px,5vw,43px)}.panel p{color:#d8e9e9;line-height:1.7}
-.start{padding:13px 30px;border:0;border-radius:99px;background:linear-gradient(100deg,#59edbf,#fff08b);color:#083229;font-size:16px;font-weight:900;cursor:pointer;box-shadow:0 8px 27px #5bf2dd44}
-.bottom{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:10px;color:#c1d9df;font-size:12px}
-.badge{padding:7px 11px;border:1px solid #416979;border-radius:99px;background:#102d3c}
-.controls{display:none;justify-content:center;gap:14px;margin-top:12px}
-.dpad{display:grid;grid-template-columns:repeat(3,50px);grid-template-rows:repeat(2,44px);gap:5px}
-.dpad button,.sprint{border:1px solid #4b8190;border-radius:12px;background:#12394b;color:white;font-size:20px;touch-action:none}
-.dpad button:nth-child(1){grid-column:2}.dpad button:nth-child(2){grid-column:1;grid-row:2}.dpad button:nth-child(3){grid-column:2;grid-row:2}.dpad button:nth-child(4){grid-column:3;grid-row:2}
-.sprint{height:93px;padding:0 16px;color:#fff0a5;font-size:13px;font-weight:bold}
-.mission-panel{margin-top:13px;padding:14px;border:1px solid #416979;border-radius:15px;background:#102d3ce8}
-.mission-panel h2{margin:0 0 4px;color:#baffdf;font-size:16px}
-.mission-panel>p{margin:0 0 10px;color:#b9d5dc;font-size:12px}
-.mission-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.mission-card{padding:10px;border:1px solid #3b697a;border-radius:12px;background:#143749}
-.mission-card.done{border-color:#9dffe0;background:#17483e;box-shadow:0 0 15px #70f4b533}
-.mission-card strong{display:block;color:#ffdf83;font-size:11px}
-.mission-card b{display:block;margin:4px 0;color:#f4ffff;font-size:13px}
-.mission-card small{color:#b5d3dd}
-.mission-track{height:7px;margin-top:8px;border-radius:99px;background:#0b2637;overflow:hidden}
-.mission-track i{display:block;width:0;height:100%;border-radius:99px;background:linear-gradient(90deg,#61eab8,#fff08b);transition:width .25s}
-.toast{position:absolute;top:14px;left:50%;z-index:4;transform:translate(-50%,-10px);opacity:0;padding:9px 16px;border:1px solid #b1ffe5;border-radius:99px;background:#092939ee;color:#fff;font-weight:bold;transition:.2s;pointer-events:none;white-space:nowrap}
+.panel{width:min(490px,100%);padding:26px;border:1px solid #578b8a;border-radius:21px;background:linear-gradient(145deg,#133b4b,#102338);text-align:center;box-shadow:0 22px 80px #0009}
+.panel h2{margin:0;color:#baffdf;font-size:clamp(28px,6vw,42px)}
+.panel p{color:#d2e6e9;line-height:1.7}
+.start{padding:13px 30px;border:0;border-radius:99px;background:linear-gradient(100deg,#74f0bf,#e3f589);color:#0a302c;font-size:16px;font-weight:900;cursor:pointer;box-shadow:0 8px 25px #77f2c044}
+.bottom{display:flex;justify-content:space-between;gap:10px;margin-top:10px;color:#bcd2df;font-size:12px}
+.badge{padding:7px 10px;border:1px solid #3d5d72;border-radius:99px;background:#101d31}
+.toast{position:fixed;left:50%;bottom:22px;z-index:6;transform:translate(-50%,14px);opacity:0;padding:10px 17px;border:1px solid #b1ffe5;border-radius:99px;background:#092939ee;color:#fff;font-weight:bold;transition:.2s;pointer-events:none;white-space:nowrap}
 .toast.show{opacity:1;transform:translate(-50%,0)}
-@media(max-width:700px){.wrap{padding:10px}header{display:block}.stats{margin-top:10px}.stat{flex:1;min-width:58px;padding:7px 4px}.stat b{font-size:16px}.bottom{align-items:flex-start;flex-direction:column}.controls{display:flex}.mission-grid{grid-template-columns:1fr}}
+@media(max-width:760px){.wrap{padding:10px}header{display:block}.stats{margin-top:10px}.stat{flex:1;min-width:58px;padding:7px 4px}.stat b{font-size:16px}.layout{grid-template-columns:1fr}.side{display:grid;grid-template-columns:1fr 1fr}.side .card:last-child{grid-column:1/-1}.arena{padding:9px}.grid{gap:6px}.hole{border-radius:13px}.bottom{flex-direction:column}}
 </style>
 </head>
 <body>
 <main class="wrap">
   <header>
-    <div><h1>비치 클린업 히어로</h1><p>SDGs 12 · 14 · 깨끗한 해변을 위한 출동!</p></div>
+    <div><h1>에코 임팩트!</h1><p>SDGs 액션 챌린지 · 오염을 잡고 생명을 지켜라!</p></div>
     <div class="stats">
       <div class="stat"><small>점수</small><b id="score">0000</b></div>
       <div class="stat"><small>최고 기록</small><b id="best">0000</b></div>
-      <div class="stat"><small>수거</small><b id="picked">0</b></div>
       <div class="stat"><small>콤보</small><b id="combo">x0</b></div>
-      <div class="stat"><small>시간</small><b id="time">60</b></div>
-      <div class="stat"><small>장갑</small><b id="lives">♥♥♥</b></div>
-      <div class="stat"><small>구조</small><b id="rescued">🐢 0</b></div>
+      <div class="stat"><small>남은 시간</small><b id="time">45</b></div>
+      <div class="stat"><small>지구 체력</small><b id="health">♥♥♥♥♥</b></div>
     </div>
   </header>
-  <section class="game">
-    <canvas id="beach" width="900" height="560" aria-label="캐릭터를 움직여 해변 쓰레기를 줍는 게임"></canvas>
-    <div class="toast" id="toast"></div>
-    <div class="overlay" id="overlay"><div class="panel">
-      <h2 id="title">해변 청소 작전!</h2>
-      <p id="message">해변을 돌아다니며 쓰레기를 최대한 많이 주우세요.<br>거북이를 구조하고 보너스 아이템을 챙겨 SDGs 미션을 달성하세요!</p>
-      <button class="start" id="start">청소 시작</button>
-      <p style="font-size:12px">이동: 방향키 / WASD · 달리기: Space · 모바일은 아래 조작 버튼</p>
-    </div></div>
-  </section>
-  <div class="bottom">
-    <span class="badge">🧴 쓰레기 수거 · 🐢 거북이 구조 · 🧲 보너스 아이템 · 🌊 밀물 주의!</span>
-    <span id="status">육지에 흩어진 쓰레기를 주워요!</span>
+  <div class="layout">
+    <section class="arena">
+      <div class="arena-top"><span>오염 아이콘을 빠르게 눌러 정화!</span><b id="wave">WAVE 1</b></div>
+      <div class="grid" id="grid" aria-label="오염을 눌러 정화하는 액션 게임"></div>
+    </section>
+    <aside class="side">
+      <section class="card">
+        <h2>지구를 위한 미션</h2>
+        <div class="goal"><div class="goal-line"><span>SDG 12 · 플라스틱 정화</span><b id="plasticText">0 / 8</b></div><div class="track"><i id="plasticBar"></i></div></div>
+        <div class="goal"><div class="goal-line"><span>SDG 13 · 배출 감축</span><b id="emissionText">0 / 8</b></div><div class="track"><i id="emissionBar"></i></div></div>
+        <div class="goal"><div class="goal-line"><span>SDG 15 · 생명 보호</span><b id="natureText">0 / 5</b></div><div class="track"><i id="natureBar"></i></div></div>
+      </section>
+      <section class="card">
+        <h2>무엇을 눌러야 할까?</h2>
+        <div class="tip">🌫️ 연기 · 🧴 플라스틱 · 🏭 오염<br><b style="color:#ffb48c">빨간 테두리</b>는 눌러 정화!<br><br>🐢 거북이 · 🐝 벌 · 🌳 나무<br><b style="color:#a7ffbf">초록 테두리</b>는 건드리지 말기!</div>
+      </section>
+      <section class="card">
+        <h2>보너스</h2>
+        <div class="mission">🌬️ 바람 에너지를 누르면 오염을 한 번에 정화하고 지구 체력도 회복해요.<br><br>연속 정화 콤보로 점수를 크게 올리세요!</div>
+        <button class="start" id="restart" style="width:100%;margin-top:10px;padding:10px">↻ 다시 시작</button>
+      </section>
+    </aside>
   </div>
-  <section class="mission-panel">
-    <h2>이번 해변 작전 · SDGs 미션</h2>
-    <p>미션을 달성하면 추가 점수를 획득해요. 쓰레기를 줍고 해양 생물도 보호하세요!</p>
-    <div class="mission-grid">
-      <div class="mission-card" id="mission12"><strong>SDG 12 · 책임 있는 소비</strong><b>플라스틱 0/8</b><small>플라스틱 쓰레기를 수거해요.</small><div class="mission-track"><i></i></div></div>
-      <div class="mission-card" id="mission14"><strong>SDG 14 · 해양 생태계</strong><b>쓰레기 0/15</b><small>해변 쓰레기를 깨끗이 치워요.</small><div class="mission-track"><i></i></div></div>
-      <div class="mission-card" id="mission15"><strong>SDG 15 · 생태계 보호</strong><b>거북이 0/3</b><small>길 잃은 바다거북을 구조해요.</small><div class="mission-track"><i></i></div></div>
-    </div>
-  </section>
-  <div class="controls">
-    <div class="dpad">
-      <button data-key="ArrowUp" aria-label="위">▲</button>
-      <button data-key="ArrowLeft" aria-label="왼쪽">◀</button>
-      <button data-key="ArrowDown" aria-label="아래">▼</button>
-      <button data-key="ArrowRight" aria-label="오른쪽">▶</button>
-    </div>
-    <button class="sprint" id="sprint">🏃<br>달리기</button>
-  </div>
+  <div class="bottom"><span class="badge">SDGs 12 책임 있는 소비 · 13 기후 행동 · 15 육상 생태계</span><span id="status">빨간 테두리만 눌러요!</span></div>
 </main>
+<div class="overlay" id="overlay"><div class="panel">
+  <h2 id="title">오염을 막아 지구를 지켜라!</h2>
+  <p id="message">9개의 구멍에서 오염이 나타나요. 오염을 재빨리 누르되, 동물과 식물은 건드리지 마세요!<br>45초 동안 지구를 지키고 미션을 달성하세요.</p>
+  <button class="start" id="start">게임 시작</button>
+</div></div>
+<div class="toast" id="toast"></div>
 <script>
 (()=>{
-const c=document.getElementById('beach'),ctx=c.getContext('2d'),W=900,H=560,$=id=>document.getElementById(id);
-const trashTypes=[
-  {emoji:'🧴',name:'플라스틱 병',plastic:true},{emoji:'🥤',name:'일회용 컵',plastic:true},
-  {emoji:'🥫',name:'음료 캔'},{emoji:'🛍️',name:'비닐봉지',plastic:true},
-  {emoji:'📦',name:'종이 상자'},{emoji:'🍟',name:'포장 쓰레기'}
+const $=id=>document.getElementById(id),grid=$('grid');
+const pollutants=[
+  {kind:'plastic',emoji:'🧴',label:'플라스틱'},
+  {kind:'plastic',emoji:'🛍️',label:'비닐'},
+  {kind:'emission',emoji:'🌫️',label:'매연'},
+  {kind:'emission',emoji:'🏭',label:'배출'},
+  {kind:'emission',emoji:'🪨',label:'화석 연료'}
 ];
-let player={x:500,y:290,r:22},keys={},trash=[],crabs=[],turtles=[],powerups=[],bubbles=[],running=false,paused=false;
-let score=0,best=0,picked=0,combo=0,lives=3,remaining=60,elapsed=0,last=0,spawnTimer=0,timer=null;
-let plasticPicked=0,rescued=0,missionDone=[false,false,false],turtleTimer=5,powerTimer=8;
-let sprint=0,sprintWait=0,invuln=0,magnet=0,shield=false,toastTimer=null,particles=[];
-try{best=Number(localStorage.getItem('beachCleanupBest')||0)}catch(e){best=0}
-function hud(){
-  $('score').textContent=String(score).padStart(4,'0');$('best').textContent=String(best).padStart(4,'0');
-  $('picked').textContent=picked;$('combo').textContent='x'+combo;$('time').textContent=remaining;
-  $('lives').textContent='♥'.repeat(lives)+'♡'.repeat(3-lives);
-  $('rescued').textContent='🐢 '+rescued;
-  const progress=[
-    {id:'mission12',value:plasticPicked,target:8,label:'플라스틱'},
-    {id:'mission14',value:picked,target:15,label:'쓰레기'},
-    {id:'mission15',value:rescued,target:3,label:'거북이'}
-  ];
-  progress.forEach((m,i)=>{
-    const card=$(m.id);card.classList.toggle('done',missionDone[i]);
-    card.querySelector('b').textContent=`${m.label} ${Math.min(m.value,m.target)}/${m.target}${missionDone[i]?' ✓':''}`;
-    card.querySelector('.mission-track i').style.width=Math.min(100,m.value/m.target*100)+'%';
+const nature=[{kind:'nature',emoji:'🐢',label:'거북이'},{kind:'nature',emoji:'🐝',label:'벌'},{kind:'nature',emoji:'🌳',label:'나무'}];
+let holes=Array(9).fill(null),score=0,best=0,combo=0,health=5,remaining=45,plastic=0,emissions=0,saved=0;
+let running=false,elapsed=0,spawnTimer=0,interval=.82,last=0,loopId=null,timer=null,toastTimer=null,wave=1;
+try{best=Number(localStorage.getItem('ecoImpactBest')||0)}catch(e){best=0}
+function makeHoles(){
+  grid.innerHTML='';
+  holes.forEach((_,i)=>{
+    const b=document.createElement('button');b.className='hole empty';b.setAttribute('aria-label',`구멍 ${i+1}`);
+    b.innerHTML='<span class="item"></span><span class="label"></span>';
+    b.onclick=()=>hit(i);grid.appendChild(b);
   });
 }
-function checkMissions(){
-  const values=[plasticPicked>=8,picked>=15,rescued>=3],bonuses=[500,600,700],labels=['SDG 12 플라스틱 줄이기','SDG 14 해양 생태계 보호','SDG 15 거북이 구조'];
-  const completed=[];
-  values.forEach((done,i)=>{if(done&&!missionDone[i]){missionDone[i]=true;score+=bonuses[i];completed.push(`${labels[i]} 완료 +${bonuses[i]}점`) }});
-  if(completed.length)say(completed.join(' · '));
-  return completed.length>0;
+function hud(){
+  $('score').textContent=String(score).padStart(4,'0');$('best').textContent=String(best).padStart(4,'0');
+  $('combo').textContent='x'+combo;$('time').textContent=remaining;$('health').textContent='♥'.repeat(health)+'♡'.repeat(5-health);
+  $('plasticText').textContent=`${Math.min(plastic,8)} / 8`;$('plasticBar').style.width=Math.min(100,plastic/8*100)+'%';
+  $('emissionText').textContent=`${Math.min(emissions,8)} / 8`;$('emissionBar').style.width=Math.min(100,emissions/8*100)+'%';
+  $('natureText').textContent=`${Math.min(saved,5)} / 5`;$('natureBar').style.width=Math.min(100,saved/5*100)+'%';
 }
 function say(text){
   $('status').textContent=text;const el=$('toast');el.textContent=text;el.classList.add('show');
-  clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),1250);
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),1050);
 }
-function spawnTrash(){
-  const type=trashTypes[Math.floor(Math.random()*trashTypes.length)];
-  trash.push({x:245+Math.random()*610,y:80+Math.random()*410,r:21,type,phase:Math.random()*6,drift:(Math.random()-.5)*12});
-  if(trash.length>20)trash.shift();
+function renderHole(i){
+  const b=grid.children[i],item=holes[i];
+  if(!item){b.className='hole empty';b.querySelector('.item').textContent='';b.querySelector('.label').textContent='';b.setAttribute('aria-label',`빈 구멍 ${i+1}`);return}
+  b.className=`hole ${item.kind==='nature'?'nature':item.kind==='bonus'?'bonus':'pollution'}`;
+  b.querySelector('.item').textContent=item.emoji;b.querySelector('.label').textContent=item.label;
+  b.setAttribute('aria-label',item.label);
 }
-function spawnTurtle(){
-  turtles.push({x:250+Math.random()*580,y:235+Math.random()*260,r:23,phase:Math.random()*6,vx:(Math.random()-.5)*35});
-  if(turtles.length>3)turtles.shift();
+function spawn(){
+  const empty=holes.map((h,i)=>h?null:i).filter(i=>i!==null);
+  if(!empty.length)return;
+  const index=empty[Math.floor(Math.random()*empty.length)],roll=Math.random();
+  let item;
+  if(roll<.12)item={...pollutants[Math.floor(Math.random()*pollutants.length)],kind:'bonus',emoji:'🌬️',label:'바람 에너지',life:1.55};
+  else if(roll<.38)item={...nature[Math.floor(Math.random()*nature.length)],life:1.35};
+  else item={...pollutants[Math.floor(Math.random()*pollutants.length)],life:1.5-Math.min(.45,(wave-1)*.07)};
+  item.age=0;holes[index]=item;renderHole(index);
 }
-function spawnPowerup(){
-  powerups.push({x:270+Math.random()*560,y:255+Math.random()*240,r:20,kind:Math.random()<.62?'magnet':'shield',life:10,phase:Math.random()*6});
+function completeMission(){
+  const achieved=[];
+  if(plastic>=8&&!$('plasticBar').dataset.done){$('plasticBar').dataset.done='1';achieved.push('SDG 12 달성 +500');score+=500}
+  if(emissions>=8&&!$('emissionBar').dataset.done){$('emissionBar').dataset.done='1';achieved.push('SDG 13 달성 +500');score+=500}
+  if(saved>=5&&!$('natureBar').dataset.done){$('natureBar').dataset.done='1';achieved.push('SDG 15 달성 +500');score+=500}
+  if(achieved.length)say(achieved.join(' · '));
+  return achieved.length>0;
 }
-function drawBeach(){
-  const sea=ctx.createLinearGradient(0,0,0,205);sea.addColorStop(0,'#52d3d0');sea.addColorStop(1,'#168aa6');ctx.fillStyle=sea;ctx.fillRect(0,0,W,210);
-  ctx.fillStyle='#ffdc9b';ctx.globalAlpha=.72;ctx.beginPath();ctx.arc(755,82,38,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
-  for(let i=0;i<18;i++){
-    const x=(i*67+elapsed*28)%950-25,y=36+(i*29)%150;
-    ctx.strokeStyle=`rgba(210,255,255,${.14+(i%3)*.07})`;ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x,y,18+i%4*7,4,0,0,Math.PI*2);ctx.stroke();
+function hit(i){
+  if(!running)return;
+  const item=holes[i];if(!item)return;
+  holes[i]=null;renderHole(i);
+  if(item.kind==='bonus'){
+    const cleared=holes.reduce((n,h,index)=>{if(h&&h.kind!=='nature'){holes[index]=null;renderHole(index);return n+1}return n},0);
+    health=Math.min(5,health+1);score+=250+cleared*100;combo=Math.min(10,combo+2);say(`바람 에너지! 오염 ${cleared}개 정화 + 체력 회복 🌬️`);
+  }else if(item.kind==='nature'){
+    health--;combo=0;say(`앗! ${item.label}은 보호해야 해요. 체력 -1`);
+    if(health<=0){hud();finish(false);return}
+  }else{
+    combo=Math.min(10,combo+1);const points=100*Math.min(combo,5);score+=points;
+    if(item.kind==='plastic')plastic++;if(item.kind==='emission')emissions++;
+    const mission=completeMission();
+    if(!mission)say(`${item.label} 정화 +${points} · 콤보 x${combo}`);
   }
-  ctx.fillStyle='#a6e8df';ctx.beginPath();ctx.moveTo(0,174);
-  for(let x=0;x<=W;x+=30)ctx.lineTo(x,168+Math.sin(x*.025+elapsed*2)*8);
-  ctx.lineTo(W,211);ctx.lineTo(0,211);ctx.fill();
-  const sand=ctx.createLinearGradient(0,190,0,H);sand.addColorStop(0,'#f1d59c');sand.addColorStop(.58,'#e7c384');sand.addColorStop(1,'#c89c69');ctx.fillStyle=sand;ctx.fillRect(0,195,W,H-195);
-  for(let i=0;i<70;i++){
-    const x=(i*137)%W,y=220+(i*73)%325;
-    ctx.fillStyle=i%2?'#ffffff30':'#9a704322';ctx.beginPath();ctx.ellipse(x,y,2+i%3,1.3,0,0,Math.PI*2);ctx.fill();
-  }
-  ctx.fillStyle='#37895f';ctx.fillRect(0,H-30,W,30);
-  ctx.fillStyle='#d5fff3';ctx.font='bold 12px system-ui';ctx.textAlign='left';ctx.fillText('🌊  OCEAN',22,28);
-  ctx.textAlign='right';ctx.fillText('BEACH CLEANUP ZONE',W-22,28);
-  bubbles.forEach(b=>{ctx.strokeStyle='#e7ffff88';ctx.lineWidth=2;ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,Math.PI*2);ctx.stroke()});
-  // The tide creeps farther onto the sand as the cleanup timer runs down.
-  const tide=190+Math.max(0,1-remaining/60)*55+Math.sin(elapsed*1.6)*7;
-  ctx.fillStyle='#4cc5cd33';ctx.fillRect(0,195,W,tide-195);
-  ctx.strokeStyle='#c2fff0aa';ctx.lineWidth=3;ctx.beginPath();
-  for(let x=0;x<=W;x+=12){const y=tide+Math.sin(x*.025+elapsed*2)*5;x===0?ctx.moveTo(x,y):ctx.lineTo(x,y)}ctx.stroke();
-}
-function drawPlayer(){
-  ctx.save();ctx.translate(player.x,player.y);
-  if(invuln>0&&Math.floor(elapsed*12)%2===0)ctx.globalAlpha=.4;
-  const walk=Math.sin(elapsed*13)*3;
-  ctx.fillStyle='#24374555';ctx.beginPath();ctx.ellipse(0,18,18,8,0,0,Math.PI*2);ctx.fill();
-  ctx.strokeStyle='#243a45';ctx.lineWidth=6;ctx.lineCap='round';
-  ctx.beginPath();ctx.moveTo(-5,9);ctx.lineTo(-8+walk,22);ctx.moveTo(5,9);ctx.lineTo(8-walk,22);ctx.stroke();
-  ctx.fillStyle='#31aeb0';ctx.beginPath();ctx.roundRect(-13,-7,26,23,8);ctx.fill();
-  ctx.fillStyle='#ffcc78';ctx.beginPath();ctx.arc(0,-16,11,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle='#f6a64f';ctx.beginPath();ctx.arc(0,-22,12,Math.PI,Math.PI*2);ctx.fill();ctx.fillRect(-12,-22,24,4);
-  ctx.fillStyle='#fff';ctx.fillRect(3,-18,3,3);
-  ctx.strokeStyle='#f2f7e9';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(10,0);ctx.lineTo(19,8);ctx.lineTo(22,4);ctx.stroke();
-  ctx.fillStyle='#e5ff83';ctx.beginPath();ctx.arc(22,4,3,0,Math.PI*2);ctx.fill();
-  if(sprint>0){ctx.strokeStyle='#fff19a';ctx.lineWidth=3;ctx.shadowColor='#fff19a';ctx.shadowBlur=15;ctx.beginPath();ctx.arc(0,0,29+Math.sin(elapsed*25)*3,0,Math.PI*2);ctx.stroke()}
-  if(magnet>0||shield){ctx.strokeStyle=magnet>0?'#ffa8e9':'#8dfff0';ctx.lineWidth=2;ctx.shadowColor=ctx.strokeStyle;ctx.shadowBlur=15;ctx.beginPath();ctx.arc(0,0,34+Math.sin(elapsed*9)*3,0,Math.PI*2);ctx.stroke()}
-  ctx.restore();
-}
-function draw(){
-  drawBeach();
-  trash.forEach(t=>{
-    ctx.save();ctx.translate(t.x,t.y+Math.sin(t.phase)*3);ctx.rotate(Math.sin(t.phase*.7)*.09);
-    ctx.shadowColor='#543a1c66';ctx.shadowBlur=9;ctx.font='30px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(t.type.emoji,0,0);ctx.restore();
-  });
-  turtles.forEach(t=>{
-    ctx.save();ctx.translate(t.x,t.y+Math.sin(t.phase)*4);ctx.shadowColor='#9effbb';ctx.shadowBlur=15;
-    ctx.font='34px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('🐢',0,0);
-    ctx.shadowBlur=0;ctx.fillStyle='#fff';ctx.font='bold 10px system-ui';ctx.fillText('구조!',0,-24);ctx.restore();
-  });
-  powerups.forEach(p=>{
-    ctx.save();ctx.translate(p.x,p.y);ctx.rotate(Math.sin(p.phase)*.12);ctx.shadowColor=p.kind==='magnet'?'#ff8bdf':'#8dfff0';ctx.shadowBlur=19;
-    ctx.fillStyle=p.kind==='magnet'?'#b24b99':'#289c9d';ctx.beginPath();ctx.arc(0,0,p.r,0,Math.PI*2);ctx.fill();
-    ctx.font='24px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(p.kind==='magnet'?'🧲':'🧤',0,1);ctx.restore();
-  });
-  crabs.forEach(cr=>{
-    ctx.save();ctx.translate(cr.x,cr.y);ctx.font='30px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('🦀',0,0);ctx.restore();
-  });
-  particles.forEach(p=>{ctx.globalAlpha=Math.max(0,p.life);ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1});
-  drawPlayer();
-  if(remaining<16&&running){ctx.fillStyle='#15394b';ctx.font='bold 14px system-ui';ctx.textAlign='center';ctx.fillText('밀물이 오고 있어요! 서둘러요 🌊',450,55)}
-}
-function collect(i){
-  const item=trash[i];trash.splice(i,1);picked++;if(item.type.plastic)plasticPicked++;combo=Math.min(8,combo+1);
-  const points=100*Math.min(combo,5);score+=points;
-  for(let n=0;n<9;n++)particles.push({x:item.x,y:item.y,vx:(Math.random()-.5)*130,vy:(Math.random()-.7)*120,r:3+Math.random()*4,life:.8,color:['#fff0a0','#b6ffda','#87e7ff'][Math.floor(Math.random()*3)]});
-  const missionAwarded=checkMissions();if(!missionAwarded)say(`수거 성공! +${points}점 · 콤보 x${combo}`);
-  if(score>best){best=score;try{localStorage.setItem('beachCleanupBest',String(best))}catch(e){}}
-  hud();spawnTimer=Math.min(spawnTimer,.2);
-}
-function hitCrab(){
-  if(invuln>0)return;
-  if(shield){shield=false;invuln=1.5;say('보호 장갑이 게를 막았어요!');hud();return}
-  lives--;combo=0;invuln=1.5;say('게가 집게를 휘둘렀어요! 장갑 -1');hud();
-  if(lives<=0)finish(false);
+  if(score>best){best=score;try{localStorage.setItem('ecoImpactBest',String(best))}catch(e){}}
+  hud();
 }
 function update(dt){
-  elapsed+=dt;if(invuln>0)invuln-=dt;if(sprint>0)sprint-=dt;if(sprintWait>0)sprintWait-=dt;if(magnet>0)magnet-=dt;
-  let dx=(keys.ArrowRight||keys.d?1:0)-(keys.ArrowLeft||keys.a?1:0);
-  let dy=(keys.ArrowDown||keys.s?1:0)-(keys.ArrowUp||keys.w?1:0);
-  const mag=Math.hypot(dx,dy)||1;
-  const speed=sprint>0?440:250;
-  player.x+=dx/mag*speed*dt;player.y+=dy/mag*speed*dt;
-  player.x=Math.max(225,Math.min(865,player.x));player.y=Math.max(235,Math.min(515,player.y));
-  spawnTimer-=dt;
-  if(spawnTimer<=0){spawnTrash();spawnTimer=Math.max(.55,1.25-picked*.012)}
-  turtleTimer-=dt;if(turtleTimer<=0){spawnTurtle();turtleTimer=7+Math.random()*5}
-  powerTimer-=dt;if(powerTimer<=0){spawnPowerup();powerTimer=9+Math.random()*7}
-  if(crabs.length<3&&Math.random()<dt*.13)crabs.push({x:280+Math.random()*560,y:260+Math.random()*245,vx:(Math.random()-.5)*45,vy:(Math.random()-.5)*35});
-  crabs.forEach(cr=>{cr.x+=cr.vx*dt;cr.y+=cr.vy*dt;if(cr.x<245||cr.x>875)cr.vx*=-1;if(cr.y<245||cr.y>520)cr.vy*=-1});
-  if(elapsed>0&&Math.random()<dt*2)bubbles.push({x:Math.random()*W,y:200,r:2+Math.random()*4});
-  bubbles.forEach(b=>b.y-=35*dt);bubbles=bubbles.filter(b=>b.y>165);
-  for(let i=trash.length-1;i>=0;i--){
-    const t=trash[i];
-    if(magnet>0&&Math.hypot(player.x-t.x,player.y-t.y)<220){t.x+=(player.x-t.x)*dt*1.5;t.y+=(player.y-t.y)*dt*1.5}
-    if(Math.hypot(player.x-t.x,player.y-t.y)<player.r+t.r)collect(i);
-  }
-  for(let i=turtles.length-1;i>=0;i--){
-    const t=turtles[i];t.x+=t.vx*dt;t.phase+=dt*3;
-    if(t.x<235||t.x>875)t.vx*=-1;
-    if(Math.hypot(player.x-t.x,player.y-t.y)<player.r+t.r){
-      turtles.splice(i,1);rescued++;combo=Math.min(8,combo+1);score+=250*Math.min(combo,5);lives=Math.min(3,lives+1);
-      const missionAwarded=checkMissions();if(!missionAwarded)say('바다거북 구조! +250점 · 장갑 회복 🐢');
-      if(score>best){best=score;try{localStorage.setItem('beachCleanupBest',String(best))}catch(e){}}
-      hud();
+  elapsed+=dt;spawnTimer-=dt;
+  if(spawnTimer<=0){spawn();spawnTimer=interval*(.7+Math.random()*.55)}
+  let missed=false;
+  holes.forEach((item,i)=>{
+    if(!item)return;item.age+=dt;
+    if(item.age>=item.life){
+      holes[i]=null;renderHole(i);
+      if(item.kind==='nature'){saved++;completeMission()}
+      else if(item.kind==='bonus'){say('바람 에너지를 놓쳤어요!')}
+      else{health--;combo=0;missed=true;if(health<=0)finish(false)}
     }
-  }
-  for(let i=powerups.length-1;i>=0;i--){
-    const p=powerups[i];p.life-=dt;p.phase+=dt*3;
-    if(p.life<=0){powerups.splice(i,1);continue}
-    if(Math.hypot(player.x-p.x,player.y-p.y)<player.r+p.r){
-      powerups.splice(i,1);
-      if(p.kind==='magnet'){magnet=7;say('자석 장갑! 주변 쓰레기를 끌어당겨요 🧲')}
-      else{shield=true;say('보호 장갑 획득! 게의 공격을 한 번 막아요 🧤')}
-    }
-  }
-  crabs.forEach(cr=>{if(Math.hypot(player.x-cr.x,player.y-cr.y)<player.r+15)hitCrab()});
-  const tide=190+Math.max(0,1-remaining/60)*55+Math.sin(elapsed*1.6)*7;
-  if(player.y<tide+20&&invuln<=0){lives--;combo=0;invuln=1.5;player.y=tide+35;say('파도에 휩쓸렸어요! 장갑 -1');hud();if(lives<=0)finish(false)}
-  particles=particles.filter(p=>p.life>0);particles.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt});
+  });
+  if(missed&&health>0)say('오염이 지구에 도달했어요! 체력 -1');
+  const nextWave=1+Math.floor((45-remaining)/10);
+  if(nextWave!==wave){wave=nextWave;interval=Math.max(.31,.82-(wave-1)*.12);say(`WAVE ${wave}! 오염이 더 빠르게 나타나요!`);$('wave').textContent='WAVE '+wave}
+  hud();
 }
 function frame(t){
-  if(!running)return;const dt=Math.min((t-last)/1000,.04);last=t;
-  if(!paused)update(dt);draw();requestAnimationFrame(frame);
+  if(!running)return;const dt=Math.min((t-last)/1000,.05);last=t;update(dt);
+  if(running)loopId=requestAnimationFrame(frame);
 }
 function finish(won){
-  running=false;clearInterval(timer);score=Math.floor(score);
-  if(score>best){best=score;try{localStorage.setItem('beachCleanupBest',String(best))}catch(e){}}
-  hud();$('title').textContent=won?'해변 청소 완료! 🏖️':'작전 종료!';
-  $('message').innerHTML=`수거한 쓰레기 <b>${picked}</b>개 · 거북이 구조 <b>${rescued}</b>마리 · 점수 <b>${score}</b><br>SDGs 미션 <b>${missionDone.filter(Boolean).length}/3</b> 달성 · ${won?'깨끗한 바다를 지켜줘서 고마워요!':'다시 도전해 미션을 완료해 봐요!'}`;
-  $('start').textContent='다시 출동';$('overlay').classList.remove('hidden');
+  running=false;cancelAnimationFrame(loopId);clearInterval(timer);
+  if(score>best){best=score;try{localStorage.setItem('ecoImpactBest',String(best))}catch(e){}}
+  hud();$('title').textContent=won?'지구를 지켜냈다! 🌍':'지구 체력 소진!';
+  $('message').innerHTML=`점수 <b>${score}</b> · 플라스틱 ${plastic}개 · 배출 ${emissions}개 정화 · 생명 ${saved}개 보호<br>${won?'멋진 활약이에요!':'다음엔 야생동물은 살리고 오염만 눌러요!'}`;
+  $('start').textContent='다시 도전';$('overlay').classList.remove('hidden');
 }
 function start(){
-  player={x:500,y:330,r:22};trash=[];crabs=[];turtles=[];powerups=[];bubbles=[];particles=[];score=0;picked=0;plasticPicked=0;rescued=0;missionDone=[false,false,false];combo=0;lives=3;remaining=60;elapsed=0;spawnTimer=.25;turtleTimer=4;powerTimer=7;sprint=0;sprintWait=0;invuln=0;magnet=0;shield=false;running=true;paused=false;last=performance.now();hud();
-  for(let i=0;i<7;i++)spawnTrash();
-  $('overlay').classList.add('hidden');$('status').textContent='육지에 흩어진 쓰레기를 주워요!';
-  clearInterval(timer);timer=setInterval(()=>{if(running&&!paused){remaining--;hud();if(remaining<=0)finish(true)}},1000);
-  requestAnimationFrame(frame);
+  holes=Array(9).fill(null);score=0;combo=0;health=5;remaining=45;plastic=0;emissions=0;saved=0;elapsed=0;spawnTimer=.25;interval=.82;wave=1;running=true;
+  ['plasticBar','emissionBar','natureBar'].forEach(id=>delete $(id).dataset.done);
+  $('wave').textContent='WAVE 1';$('title').textContent='오염을 막아 지구를 지켜라!';$('start').textContent='게임 시작';
+  makeHoles();hud();$('overlay').classList.add('hidden');$('status').textContent='빨간 테두리만 눌러요!';
+  clearInterval(timer);timer=setInterval(()=>{if(running){remaining--;hud();if(remaining<=0)finish(true)}},1000);
+  last=performance.now();loopId=requestAnimationFrame(frame);
 }
-function dash(){if(!running||paused||sprintWait>0)return;sprint=.65;sprintWait=2;say('빠르게 달려요! 🏃')}
-$('start').onclick=start;
-document.addEventListener('keydown',e=>{
-  if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();
-  keys[e.key]=true;if((e.key===' '||e.key==='Shift')&&!e.repeat)dash();
-  if(e.key==='Enter'&&!running)start();
-});
-document.addEventListener('keyup',e=>keys[e.key]=false);
-document.querySelectorAll('.dpad button').forEach(button=>{
-  const key=button.dataset.key;button.addEventListener('pointerdown',e=>{e.preventDefault();keys[key]=true});
-  ['pointerup','pointercancel','pointerleave'].forEach(name=>button.addEventListener(name,()=>keys[key]=false));
-});
-$('sprint').addEventListener('pointerdown',e=>{e.preventDefault();dash()});
-hud();draw();
+$('start').onclick=start;$('restart').onclick=start;
+makeHoles();hud();
 })();
 </script>
 </body>
