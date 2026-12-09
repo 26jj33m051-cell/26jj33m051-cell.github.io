@@ -3,192 +3,189 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>리사이클 러시 - 분리수거 타이밍 게임</title>
+<title>그린웨이 레이서 - SDGs 레이싱</title>
 <style>
-:root{color-scheme:dark;--mint:#9dffd8;--gold:#ffdf83}
+:root{color-scheme:dark;--mint:#8dffe0;--gold:#ffdf80}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0,#23576a 0,#102d42 50%,#071724 100%);color:#f5ffff;font-family:system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
-.wrap{width:min(1060px,100%);margin:auto;padding:18px}
-header{display:flex;justify-content:space-between;align-items:end;gap:14px;margin-bottom:14px}
-h1{margin:0;color:var(--mint);font-size:clamp(28px,5vw,47px);letter-spacing:1px;text-shadow:0 0 23px #6bffc855}
-header p{margin:4px 0 0;color:#b9dbe2;font-size:13px}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0,#29466a 0,#111d39 52%,#080d1b 100%);color:#f4f8ff;font-family:system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.wrap{width:min(1120px,100%);margin:auto;padding:18px}
+header{display:flex;justify-content:space-between;align-items:end;gap:14px;margin-bottom:12px}
+h1{margin:0;color:var(--mint);font-size:clamp(28px,5vw,48px);letter-spacing:2px;text-shadow:0 0 23px #50f7d677}
+header p{margin:4px 0 0;color:#b6c8e4;font-size:13px;letter-spacing:1px}
 .stats{display:flex;gap:7px;flex-wrap:wrap}
-.stat{min-width:78px;padding:8px 10px;border:1px solid #39667a;border-radius:12px;background:#0d2939e8;text-align:center}
-.stat small{display:block;color:#a8cad3;font-size:10px}.stat b{font-size:18px}
-.game{position:relative;overflow:hidden;border:2px solid #43869a;border-radius:19px;background:#0c344b;box-shadow:0 18px 55px #00131eaa}
-canvas{display:block;width:100%;height:auto}
-.overlay{position:absolute;inset:0;z-index:3;display:grid;place-items:center;padding:20px;text-align:center;background:#041727c9;backdrop-filter:blur(6px)}
+.stat{min-width:80px;padding:8px 10px;text-align:center;border:1px solid #3b5279;border-radius:12px;background:#101b34e8}
+.stat small{display:block;color:#aabbd8;font-size:10px;letter-spacing:.5px}.stat b{font-size:18px}
+.game{position:relative;overflow:hidden;border:2px solid #3f6590;border-radius:19px;background:#152b3f;box-shadow:0 18px 55px #020711aa}
+canvas{display:block;width:100%;height:auto;touch-action:none}
+.overlay{position:absolute;inset:0;z-index:3;display:grid;place-items:center;padding:20px;text-align:center;background:#050b19c9;backdrop-filter:blur(5px)}
 .overlay.hidden{display:none}
-.panel{max-width:530px}.panel h2{margin:0;color:#b9ffe1;font-size:clamp(28px,5vw,42px)}.panel p{color:#d5edf3;line-height:1.7}
+.panel{max-width:560px}.panel h2{margin:0;color:#b4ffe1;font-size:clamp(28px,5vw,43px)}.panel p{color:#d2deef;line-height:1.7}
 .start{padding:13px 30px;border:0;border-radius:99px;background:linear-gradient(100deg,#59edbf,#a5f1a4);color:#063128;font-size:16px;font-weight:900;cursor:pointer;box-shadow:0 8px 27px #5bf2dd44}
-.bottom{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;margin-top:12px}
-.bins{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
-.bin{position:relative;min-height:88px;padding:9px 5px;border:1px solid #467286;border-radius:14px;background:linear-gradient(160deg,#154359,#102f43);color:#f3ffff;font-weight:bold;cursor:pointer;transition:transform .12s,border-color .12s,filter .12s;touch-action:manipulation}
-.bin:hover{transform:translateY(-3px);border-color:#b1ffe5;filter:brightness(1.15)}
-.bin:active{transform:scale(.97)}
-.bin span{display:block;font-size:27px}.bin small{display:block;margin-top:3px;color:#bfdae0;font-size:12px}
-.bin em{position:absolute;right:7px;top:5px;color:#a1c8d2;font-size:10px;font-style:normal}
-.help{max-width:205px;color:#c1dce3;font-size:12px;line-height:1.5}
-.help b{color:var(--gold)}
-.toast{position:fixed;left:50%;bottom:22px;z-index:5;transform:translate(-50%,14px);opacity:0;padding:10px 17px;border:1px solid #b1ffe5;border-radius:99px;background:#092939ee;color:#fff;font-weight:bold;transition:.2s;pointer-events:none;white-space:nowrap}
+.bottom{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:10px;color:#b9c9de;font-size:12px}
+.badge{padding:7px 11px;border:1px solid #3c5974;border-radius:99px;background:#101d31}
+.controls{display:none;justify-content:center;gap:14px;margin-top:12px}
+.controls button{width:78px;height:55px;border:1px solid #466a8a;border-radius:14px;background:#152b47;color:white;font-size:23px;touch-action:none}
+.toast{position:absolute;top:15px;left:50%;z-index:4;transform:translate(-50%,-10px);opacity:0;padding:9px 16px;border:1px solid #b1ffe5;border-radius:99px;background:#092939ee;color:#fff;font-weight:bold;transition:.2s;pointer-events:none;white-space:nowrap}
 .toast.show{opacity:1;transform:translate(-50%,0)}
-@media(max-width:700px){.wrap{padding:10px}header{display:block}.stats{margin-top:10px}.stat{flex:1;min-width:59px;padding:7px 4px}.stat b{font-size:16px}.bottom{grid-template-columns:1fr}.help{max-width:none;text-align:center;grid-row:1}.bin{min-height:76px}.bin span{font-size:24px}}
+@media(max-width:700px){.wrap{padding:10px}header{display:block}.stats{margin-top:10px}.stat{flex:1;min-width:60px;padding:7px 4px}.stat b{font-size:16px}.bottom{align-items:flex-start;flex-direction:column}.controls{display:flex}}
 </style>
 </head>
 <body>
 <main class="wrap">
   <header>
-    <div><h1>리사이클 러시</h1><p>SDGs 12 · 제한 시간 안에 쓰레기를 척척 분리수거!</p></div>
+    <div><h1>그린웨이 레이서</h1><p>SDGs 13 · 친환경 고속도로 질주!</p></div>
     <div class="stats">
-      <div class="stat"><small>점수</small><b id="score">0000</b></div>
-      <div class="stat"><small>최고 기록</small><b id="best">0000</b></div>
-      <div class="stat"><small>콤보</small><b id="combo">x0</b></div>
+      <div class="stat"><small>거리 점수</small><b id="score">00000</b></div>
+      <div class="stat"><small>최고 기록</small><b id="best">00000</b></div>
+      <div class="stat"><small>SDGs 포인트</small><b id="eco">0</b></div>
+      <div class="stat"><small>속도</small><b id="speed">1.0x</b></div>
       <div class="stat"><small>남은 시간</small><b id="time">60</b></div>
-      <div class="stat"><small>실수</small><b id="mistakes">♡♡♡</b></div>
+      <div class="stat"><small>부스트</small><b id="boostStat">○○○○</b></div>
+      <div class="stat"><small>에너지</small><b id="lives">♥♥♥</b></div>
     </div>
   </header>
   <section class="game">
-    <canvas id="belt" width="900" height="510" aria-label="쓰레기를 알맞은 분리수거 통에 넣는 타이밍 게임"></canvas>
+    <canvas id="road" width="900" height="560" aria-label="장애물을 피하고 친환경 아이템을 모으는 레이싱 게임"></canvas>
+    <div class="toast" id="toast"></div>
     <div class="overlay" id="overlay"><div class="panel">
-      <h2 id="title">분리수거 챔피언에 도전!</h2>
-      <p id="message">쓰레기가 초록 구간에 도착하면 맞는 분리수거 통을 눌러요.<br>완벽한 타이밍으로 콤보를 이어가고 최고 점수에 도전하세요!</p>
-      <button class="start" id="start">게임 시작</button>
-      <p style="font-size:12px">키보드: 1 종이 · 2 플라스틱 · 3 캔 · 4 유리</p>
+      <h2 id="title">지구를 위한 레이스!</h2>
+      <p id="message">차량과 장애물을 피해서 최대한 멀리 달리세요.<br>🌱 친환경 토큰을 모으면 SDGs 포인트와 에코 부스트를 얻어요!</p>
+      <button class="start" id="start">레이스 시작</button>
+      <p style="font-size:12px">조작: ← → 또는 A / D · 모바일은 아래 버튼</p>
     </div></div>
   </section>
   <div class="bottom">
-    <div class="bins">
-      <button class="bin" data-type="paper"><em>1</em><span>📄</span><small>종이</small></button>
-      <button class="bin" data-type="plastic"><em>2</em><span>🧴</span><small>플라스틱</small></button>
-      <button class="bin" data-type="can"><em>3</em><span>🥫</span><small>캔</small></button>
-      <button class="bin" data-type="glass"><em>4</em><span>🍾</span><small>유리</small></button>
-    </div>
-    <div class="help"><b>초록 구간에서 분류!</b><br>너무 일찍 누르면 기다려야 해요. 놓치거나 틀리면 실수 +1</div>
+    <span class="badge">🚗 교통 안전 · 🌱 친환경 토큰 수집 · ⚡ 에코 부스트</span>
+    <span id="status">좌우로 차선을 바꾸며 달려요!</span>
   </div>
+  <div class="controls"><button id="left" aria-label="왼쪽">◀</button><button id="boost" aria-label="에코 부스트">⚡</button><button id="right" aria-label="오른쪽">▶</button></div>
 </main>
-<div class="toast" id="toast"></div>
 <script>
 (()=>{
-const canvas=document.getElementById('belt'),ctx=canvas.getContext('2d'),W=900,H=510;
-const kinds=[
-  {id:'paper',emoji:'📦',name:'종이 상자',bin:'종이'},
-  {id:'paper',emoji:'📰',name:'신문지',bin:'종이'},
-  {id:'plastic',emoji:'🧴',name:'플라스틱 병',bin:'플라스틱'},
-  {id:'plastic',emoji:'🥤',name:'일회용 컵',bin:'플라스틱'},
-  {id:'can',emoji:'🥫',name:'음료 캔',bin:'캔'},
-  {id:'can',emoji:'🥤',name:'알루미늄 캔',bin:'캔'},
-  {id:'glass',emoji:'🍾',name:'유리병',bin:'유리'},
-  {id:'glass',emoji:'🫙',name:'유리 용기',bin:'유리'}
-];
-let active=null,score=0,best=0,combo=0,mistakes=0,time=60,running=false,elapsed=0,speed=155,last=0,spawnTimer=0,timer=null,particles=[],flash=0,toastTimer=null;
-try{best=Number(localStorage.getItem('recycleRushBest')||0)}catch(e){best=0}
+const c=document.getElementById('road'),ctx=c.getContext('2d'),W=900,H=560;
+let lane=1,objects=[],running=false,paused=false,score=0,best=0,eco=0,lives=3,remaining=60,elapsed=0,speed=300,roadOffset=0,spawnTimer=0,last=0,invuln=0,boost=0,boostCharge=0,timer=null,toastTimer;
+try{best=Number(localStorage.getItem('greenwayBest')||0)}catch(e){best=0}
 const $=id=>document.getElementById(id);
-function updateHud(){
-  $('score').textContent=String(score).padStart(4,'0');$('best').textContent=String(best).padStart(4,'0');
-  $('combo').textContent='x'+combo;$('time').textContent=time;
-  $('mistakes').textContent='♥'.repeat(3-mistakes)+'♡'.repeat(mistakes);
+function hud(){
+  $('score').textContent=String(Math.floor(score)).padStart(5,'0');$('best').textContent=String(best).padStart(5,'0');
+  $('eco').textContent=eco;$('speed').textContent=(speed/300).toFixed(1)+'x';$('lives').textContent='♥'.repeat(lives)+'♡'.repeat(3-lives);
+  $('time').textContent=remaining;$('boostStat').textContent='●'.repeat(boostCharge)+'○'.repeat(4-boostCharge);
 }
 function say(text){
-  const el=$('toast');el.textContent=text;el.classList.add('show');
-  clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),1050);
+  $('status').textContent=text;const el=$('toast');el.textContent=text;el.classList.add('show');
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),1250);
 }
-function rounded(x,y,w,h,r,color){
-  ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill();
-}
-function draw(){
-  const bg=ctx.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#1c7184');bg.addColorStop(.55,'#13516a');bg.addColorStop(1,'#0b314b');ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
-  ctx.fillStyle='#b9e8df';ctx.font='bold 14px system-ui';ctx.textAlign='left';ctx.fillText('♻  ECO SORTING CENTER',28,34);
-  ctx.textAlign='right';ctx.fillStyle='#c9e8e8';ctx.fillText('SORT IT RIGHT!',W-28,34);
-  rounded(250,61,400,374,24,'#0c2f42');
-  rounded(268,76,364,344,18,'#15455a');
-  for(let i=0;i<7;i++){
-    const yy=(i*68+elapsed*speed*.45)%380;
-    ctx.fillStyle='#75c1b755';ctx.fillRect(278,84+yy,344,3);
-    ctx.fillStyle='#a1ead355';ctx.beginPath();ctx.arc(297+(i%2)*318,94+yy,3,0,Math.PI*2);ctx.fill();
-  }
-  const zoneTop=320,zoneBottom=398;
-  ctx.fillStyle='#7bf2bd16';ctx.fillRect(269,zoneTop,362,zoneBottom-zoneTop);
-  ctx.strokeStyle='#94ffcb';ctx.setLineDash([8,7]);ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(270,zoneTop);ctx.lineTo(630,zoneTop);ctx.moveTo(270,zoneBottom);ctx.lineTo(630,zoneBottom);ctx.stroke();ctx.setLineDash([]);
-  ctx.fillStyle='#b5ffe0';ctx.font='bold 12px system-ui';ctx.textAlign='center';ctx.fillText('↓  PERFECT SORT ZONE  ↓',450,zoneTop-9);
-  rounded(288,421,324,9,5,'#08283a');
-  const fill=active?Math.max(0,Math.min(1,(active.y-90)/(zoneBottom-90))):0;
-  rounded(288,421,324*fill,9,5,active&&active.y>=zoneTop?'#98ffd0':'#72d5ef');
-  const bins=[['📄','PAPER','#d6ae5b'],['🧴','PLASTIC','#4fc4cf'],['🥫','CANS','#d78061'],['🍾','GLASS','#72b891']];
-  bins.forEach((b,i)=>{
-    const x=126+i*216;
-    rounded(x-78,461,156,38,12,b[2]+'55');ctx.strokeStyle=b[2];ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(x-78,461,156,38,12);ctx.stroke();
-    ctx.font='18px system-ui';ctx.textAlign='center';ctx.fillText(b[0],x-34,486);
-    ctx.fillStyle='#f1ffff';ctx.font='bold 12px system-ui';ctx.fillText(b[1],x+26,485);
-  });
-  if(active){
-    const y=active.y,x=450;
-    ctx.save();ctx.translate(x,y);
-    ctx.shadowColor='#a4ffe2';ctx.shadowBlur=active.y>=zoneTop&&active.y<=zoneBottom?23:10;
-    rounded(-45,-43,90,88,22,'#ffffff20');
-    ctx.strokeStyle='#ffffff55';ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(-45,-43,90,88,22);ctx.stroke();
-    ctx.font='44px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(active.item.emoji,0,-6);
-    ctx.shadowBlur=0;ctx.fillStyle='#fff';ctx.font='bold 13px system-ui';ctx.fillText(active.item.name,0,31);
-    ctx.restore();
-  }else if(running){
-    ctx.textAlign='center';ctx.fillStyle='#c4e6ed';ctx.font='bold 20px system-ui';ctx.fillText('다음 쓰레기 준비 중…',450,235);
-  }
-  particles.forEach(p=>{
-    ctx.globalAlpha=Math.max(0,p.life);ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
-  });
+function laneX(which,y){
+  const depth=Math.max(0,Math.min(1,(y-70)/490)),half=45+210*depth;
+  return 450+(which-1)*half*.72;
 }
 function spawn(){
-  const item=kinds[Math.floor(Math.random()*kinds.length)];
-  active={item,y:72,rotation:(Math.random()-.5)*.24};
+  const laneId=Math.floor(Math.random()*3),roll=Math.random();
+  if(roll<.34)objects.push({type:'eco',lane:laneId,y:-40,emoji:['🌱','☀️','💧'][Math.floor(Math.random()*3)],r:19});
+  else objects.push({type:roll<.76?'car':'cone',lane:laneId,y:-65,emoji:roll<.76?'🚙':'🚧',color:['#ff6587','#ffb74d','#9c88ff','#f4f7ff'][Math.floor(Math.random()*4)],r:25});
 }
-function wrong(reason){
-  mistakes++;combo=0;flash=.4;updateHud();say(reason);
-  particles.push({x:450,y:active?active.y:355,vx:0,vy:-50,r:22,life:1,color:'#ff7e88'});
-  active=null;
-  if(mistakes>=3)finish(false);
-  else spawnTimer=.45;
+function drawRoad(){
+  const sky=ctx.createLinearGradient(0,0,0,180);sky.addColorStop(0,'#1b3257');sky.addColorStop(1,'#d59d75');ctx.fillStyle=sky;ctx.fillRect(0,0,W,180);
+  ctx.fillStyle='#ffe3a2';ctx.shadowColor='#ffe3a2';ctx.shadowBlur=35;ctx.beginPath();ctx.arc(730,95,34,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
+  const land=ctx.createLinearGradient(0,140,0,H);land.addColorStop(0,'#526956');land.addColorStop(1,'#203c36');ctx.fillStyle=land;ctx.fillRect(0,140,W,H-140);
+  for(let i=0;i<18;i++){
+    const side=i%2?1:-1,y=125+((i*74+roadOffset*.65)%540),depth=Math.max(.08,(y-70)/490),x=450+side*(85+depth*285);
+    ctx.fillStyle=i%3?'#1f604f':'#246f5a';ctx.beginPath();ctx.arc(x,y,9+depth*10,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#72c987';ctx.beginPath();ctx.arc(x-4,y-4,5+depth*4,0,Math.PI*2);ctx.fill();
+    if(i%5===0){ctx.strokeStyle='#e7f2e7';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x,y-5);ctx.lineTo(x,y-35-depth*10);ctx.stroke();ctx.beginPath();ctx.moveTo(x,y-27-depth*8);ctx.lineTo(x-13,y-17-depth*4);ctx.moveTo(x,y-27-depth*8);ctx.lineTo(x+13,y-17-depth*4);ctx.stroke()}
+  }
+  ctx.fillStyle='#171f29';ctx.beginPath();ctx.moveTo(405,75);ctx.lineTo(495,75);ctx.lineTo(740,H);ctx.lineTo(160,H);ctx.closePath();ctx.fill();
+  const asphalt=ctx.createLinearGradient(0,80,0,H);asphalt.addColorStop(0,'#59616a');asphalt.addColorStop(1,'#252d37');ctx.fillStyle=asphalt;ctx.beginPath();ctx.moveTo(412,78);ctx.lineTo(488,78);ctx.lineTo(710,H);ctx.lineTo(190,H);ctx.closePath();ctx.fill();
+  ctx.strokeStyle='#e8eee299';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(412,78);ctx.lineTo(190,H);ctx.moveTo(488,78);ctx.lineTo(710,H);ctx.stroke();
+  for(let i=0;i<16;i++){
+    const p=((i/16+roadOffset/600)%1),t=p*p,y=78+t*482,half=38+222*t,dash=5+38*t;
+    ctx.fillStyle='#e3e7d8';ctx.fillRect(450-half/3-2,y,4,dash);ctx.fillRect(450+half/3-2,y,4,dash);
+    ctx.fillStyle=i%2?'#e6534c':'#f3e5b3';ctx.fillRect(450-half-7,y,6,dash*.7);ctx.fillRect(450+half+1,y,6,dash*.7);
+  }
+  if(boost>0){
+    ctx.globalAlpha=.22;ctx.fillStyle='#7cffcf';ctx.beginPath();ctx.moveTo(412,78);ctx.lineTo(488,78);ctx.lineTo(710,H);ctx.lineTo(190,H);ctx.closePath();ctx.fill();ctx.globalAlpha=1;
+  }
 }
-function sort(type){
-  if(!running||!active)return;
-  if(active.y<292){say('조금만 기다려요! 초록 구간에서 분류');return}
-  if(active.y>414){wrong('너무 늦었어요! 실수 +1');return}
-  if(type!==active.item.id){wrong(`아앗, ${active.item.bin} 통이 아니에요!`);return}
-  const center=359,delta=Math.abs(active.y-center);
-  const points=delta<18?150:delta<40?100:60;
-  combo++;score+=points*Math.min(combo,5);
-  if(score>best){best=score;try{localStorage.setItem('recycleRushBest',String(best))}catch(e){}}
-  for(let i=0;i<16;i++)particles.push({x:450,y:active.y,vx:(Math.random()-.5)*210,vy:(Math.random()-.7)*180,r:3+Math.random()*5,life:.8,color:['#9dffd8','#ffdf83','#80dfff','#fff'][Math.floor(Math.random()*4)]});
-  say(`${delta<18?'PERFECT!':delta<40?'GOOD!':'분류 성공!'} +${points*Math.min(combo,5)} · 콤보 x${combo}`);
-  active=null;updateHud();spawnTimer=.45;
+function drawCar(x,y,color,hero=false,scale=1){
+  ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);
+  ctx.fillStyle='#090d16aa';ctx.beginPath();ctx.ellipse(0,10,31,45,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#151a21';ctx.fillRect(-28,-34,9,24);ctx.fillRect(19,-34,9,24);ctx.fillRect(-28,17,9,24);ctx.fillRect(19,17,9,24);
+  const g=ctx.createLinearGradient(-24,-20,25,20);g.addColorStop(0,hero?'#c9fff0':color);g.addColorStop(.4,color);g.addColorStop(1,hero?'#098e9b':'#242b3d');
+  ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(-18,-42);ctx.quadraticCurveTo(0,-49,18,-42);ctx.lineTo(25,-18);ctx.lineTo(22,34);ctx.quadraticCurveTo(0,45,-22,34);ctx.lineTo(-25,-18);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#6fc5cf';ctx.beginPath();ctx.moveTo(-15,-35);ctx.lineTo(15,-35);ctx.lineTo(12,-8);ctx.quadraticCurveTo(0,-2,-12,-8);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#fff4c2';ctx.fillRect(-19,-40,8,5);ctx.fillRect(11,-40,8,5);ctx.fillStyle='#fa5668';ctx.fillRect(-18,34,8,5);ctx.fillRect(10,34,8,5);
+  if(hero){ctx.strokeStyle='#a5fff0';ctx.lineWidth=2;ctx.shadowColor='#7dffe5';ctx.shadowBlur=18;ctx.strokeRect(-27,-46,54,92)}
+  ctx.restore();
+}
+function draw(){
+  drawRoad();
+  objects.sort((a,b)=>a.y-b.y).forEach(o=>{
+    const x=laneX(o.lane,o.y),depth=.35+.65*Math.max(0,Math.min(1,(o.y+35)/595));
+    if(o.type==='car')drawCar(x,o.y,o.color,false,depth);
+    else if(o.type==='eco'){
+      ctx.save();ctx.translate(x,o.y);ctx.shadowColor='#9affc4';ctx.shadowBlur=20;ctx.fillStyle='#35b879cc';ctx.beginPath();ctx.arc(0,0,18*depth,0,Math.PI*2);ctx.fill();
+      ctx.font=`${25*depth}px system-ui`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(o.emoji,0,0);ctx.restore();
+    }else{
+      ctx.save();ctx.translate(x,o.y);ctx.scale(depth,depth);ctx.fillStyle='#424b55';ctx.fillRect(-30,-18,60,35);ctx.fillStyle='#ffbe56';ctx.fillRect(-24,-10,12,5);ctx.fillRect(12,5,12,5);ctx.restore();
+    }
+  });
+  const py=454,px=laneX(lane,py);
+  if(invuln<=0||Math.floor(elapsed*14)%2===0)drawCar(px,py,'#28d8c6',true,.95);
+  if(boost>0){ctx.fillStyle='#c9fff0';ctx.font='bold 14px system-ui';ctx.textAlign='center';ctx.fillText('ECO BOOST!',px,py-58)}
+}
+function crash(){
+  if(invuln>0)return;
+  lives--;invuln=1.55;say('충돌! 조심해서 운전해요');hud();
+  if(lives<=0)finish(false);
+}
+function update(dt){
+  elapsed+=dt;if(invuln>0)invuln-=dt;if(boost>0)boost-=dt;
+  speed=Math.min(760,300+score*.45+(boost>0?170:0));roadOffset=(roadOffset+speed*dt)%600;
+  score+=dt*14;spawnTimer-=dt;
+  if(spawnTimer<=0){spawn();spawnTimer=Math.max(.48,1.05-score/2600)*(0.82+Math.random()*.38)}
+  for(let i=objects.length-1;i>=0;i--){
+    const o=objects[i];o.y+=(speed*(o.type==='eco'?.82:1))*dt;
+    if(Math.abs(o.y-454)<36&&o.lane===lane){
+      objects.splice(i,1);
+      if(o.type==='eco'){
+        eco++;score+=150;boostCharge++;
+        if(boostCharge>=4){boostCharge=4;say('에코 부스트 충전 완료! ⚡ 버튼 또는 Space')}
+        else say(`친환경 토큰 +150 · SDGs ${eco}`);
+        hud();
+      }else crash();
+    }else if(o.y>620)objects.splice(i,1);
+  }
+}
+function frame(t){
+  if(!running)return;const dt=Math.min((t-last)/1000,.04);last=t;
+  if(!paused)update(dt);draw();requestAnimationFrame(frame);
 }
 function finish(won){
   running=false;clearInterval(timer);
-  $('title').textContent=won?'분리수거 챔피언! 🏆':'게임 종료!';
-  $('message').innerHTML=won?`최종 점수 <b>${score}</b>점!<br>정확한 분리수거로 지구를 도왔어요!`:`최종 점수 <b>${score}</b>점 · 최고 기록 <b>${best}</b>점<br>다시 도전해 기록을 깨 보세요!`;
-  $('start').textContent='다시 도전';$('overlay').classList.remove('hidden');
-}
-function frame(t){
-  if(!running)return;
-  const dt=Math.min((t-last)/1000,.04);last=t;elapsed+=dt;
-  speed=155+Math.min(145,score*.025);
-  if(active){active.y+=speed*dt;if(active.y>440)wrong('놓쳤어요! 실수 +1')}
-  else{spawnTimer-=dt;if(spawnTimer<=0)spawn()}
-  particles=particles.filter(p=>p.life>0);
-  particles.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=65*dt;p.life-=dt*1.25});
-  draw();requestAnimationFrame(frame);
+  score=Math.floor(score);if(score>best){best=score;try{localStorage.setItem('greenwayBest',String(best))}catch(e){}}
+  hud();$('title').textContent=won?'완주 성공! 지구도 웃어요 🌍':'레이스 종료!';
+  $('message').innerHTML=`거리 점수 <b>${score}</b> · SDGs 포인트 <b>${eco}</b><br>친환경 토큰 ${eco}개를 모았어요. 다시 달려 최고 기록을 세워 보세요!`;
+  $('start').textContent='다시 달리기';$('overlay').classList.remove('hidden');
 }
 function start(){
-  score=0;combo=0;mistakes=0;time=60;active=null;particles=[];elapsed=0;speed=155;spawnTimer=.4;running=true;last=performance.now();
-  updateHud();$('overlay').classList.add('hidden');
-  clearInterval(timer);timer=setInterval(()=>{if(running){time--;updateHud();if(time<=0)finish(true)}},1000);
+  lane=1;objects=[];score=0;eco=0;lives=3;remaining=60;elapsed=0;speed=300;roadOffset=0;spawnTimer=.5;invuln=0;boost=0;boostCharge=0;running=true;paused=false;last=performance.now();hud();
+  $('overlay').classList.add('hidden');$('status').textContent='가까이 오는 장애물을 피하고 초록 토큰을 모아요!';
+  clearInterval(timer);
+  timer=setInterval(()=>{if(running&&!paused){remaining--;hud();if(remaining<=0)finish(true)}},1000);
   requestAnimationFrame(frame);
 }
+function move(dir){if(running&&!paused)lane=Math.max(0,Math.min(2,lane+dir))}
 $('start').onclick=start;
-document.querySelectorAll('.bin').forEach(button=>button.onclick=()=>sort(button.dataset.type));
 document.addEventListener('keydown',e=>{
-  if(['1','2','3','4'].includes(e.key)){e.preventDefault();sort(['paper','plastic','can','glass'][Number(e.key)-1])}
+  if(['ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();
+  if((e.key==='ArrowLeft'||e.key==='a'||e.key==='A')&&!e.repeat)move(-1);
+  if((e.key==='ArrowRight'||e.key==='d'||e.key==='D')&&!e.repeat)move(1);
+  if((e.key===' '||e.key==='ArrowUp')&&!e.repeat&&running&&boostCharge>=4){boost=3;boostCharge=0;say('SDGs 에코 부스트!');}
   if(e.key==='Enter'&&!running)start();
 });
-updateHud();draw();
+$('left').onclick=()=>move(-1);$('right').onclick=()=>move(1);
+$('boost').onclick=()=>{if(running&&boostCharge>=4){boost=3;boostCharge=0;say('SDGs 에코 부스트!')}};
+hud();draw();
 })();
 </script>
 </body>
