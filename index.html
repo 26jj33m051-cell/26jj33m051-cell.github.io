@@ -53,6 +53,16 @@
     .feedback { min-height:24px; margin-top:10px; color:#ffd166; font-weight:bold; }
     .touch { display:none; justify-content:center; gap:14px; margin-top:12px; }
     .touch button { width:78px; height:58px; border:1px solid #4665a2; border-radius:14px; background:#172449; color:#fff; font-size:24px; }
+    .target { display:flex; align-items:center; gap:10px; margin-bottom:10px; padding:10px; border-radius:12px; background:#17284bd9; border:1px solid #3d5d9b; }
+    .target-badge { width:42px; height:42px; flex:none; display:grid; place-items:center; border-radius:10px; font-size:18px; font-weight:900; box-shadow:0 8px 20px #0005; }
+    .target-copy small { display:block; color:#95a7cf; }
+    .target-copy b { color:#fff; }
+    .life { color:#ff7b84; letter-spacing:3px; }
+    .combo { color:#ffd166; }
+    .hud-actions { display:flex; align-items:center; gap:6px; margin-top:8px; }
+    .icon-btn { width:38px; height:38px; border:1px solid #4665a2; border-radius:10px; background:#172449; color:#fff; cursor:pointer; }
+    .toast { position:absolute; left:50%; top:72px; transform:translate(-50%,-10px); z-index:5; opacity:0; pointer-events:none; border:1px solid #67f7ff77; border-radius:999px; padding:8px 15px; background:#08152be8; color:#fff; font-weight:bold; transition:.25s; }
+    .toast.show { opacity:1; transform:translate(-50%,0); }
     @media(max-width:820px) {
       .wrap { padding:12px; }
       header { align-items:start; }
@@ -74,11 +84,13 @@
         <div class="stat"><small>점수</small><b id="score">000</b></div>
         <div class="stat"><small>달성 목표</small><b id="done">0/17</b></div>
         <div class="stat"><small>시간</small><b id="time">60</b></div>
+        <div class="stat"><small>콤보 / 하트</small><b><span class="combo" id="combo">x1</span> <span class="life" id="life">♥♥♥</span></b></div>
       </div>
     </header>
     <div class="board">
       <div class="gamebox">
         <canvas id="game" width="800" height="500" aria-label="지구 미션 게임 화면"></canvas>
+        <div class="toast" id="toast"></div>
         <div class="overlay" id="overlay">
           <div class="panel">
             <h2 id="headline">지구를 구할 준비!</h2>
@@ -103,7 +115,15 @@
         </div>
         <div class="card">
           <h2>이번 미션</h2>
+          <div class="target" id="target">
+            <div class="target-badge" id="targetBadge" style="background:#29416d">?</div>
+            <div class="target-copy"><small>다음 수집 목표</small><b id="targetName">미션 시작 대기 중</b></div>
+          </div>
           <div class="mission" id="mission"><strong>지구를 위한 행동 하나를 선택하면</strong><br>목표와 퀴즈가 나타납니다.</div>
+          <div class="hud-actions">
+            <button class="icon-btn" id="pause" aria-label="일시정지">Ⅱ</button>
+            <button class="icon-btn" id="restart" aria-label="처음부터">↻</button>
+          </div>
         </div>
       </aside>
     </div>
@@ -145,7 +165,8 @@
       ['글로벌 협력이 중요한 이유는?','지구 문제가 나라를 넘어 함께 해결돼야 하기 때문','각국이 서로 무시해야','자원만 독점해야']
     ];
     let player={x:400,y:250,r:18},keys={},running=false,paused=false;
-    let items=[],pollution=[],score=0,seconds=60,done=new Set(),last=0,spawnTimer=0,endTimer=null;
+    let items=[],pollution=[],powerups=[],score=0,seconds=75,done=new Set(),last=0,spawnTimer=0,endTimer=null;
+    let lives=3,combo=1,shield=0,invulnerable=0,comboTimer=0;
     const goalGrid=document.getElementById('goals');
     goalNames.forEach((name,i)=>{
       const el=document.createElement('div'); el.className='goal'; el.textContent=i+1;
@@ -160,12 +181,18 @@
       document.getElementById('score').textContent=String(score).padStart(3,'0');
       document.getElementById('done').textContent=done.size+'/17';
       document.getElementById('time').textContent=seconds;
+      document.getElementById('combo').textContent='x'+combo;
+      document.getElementById('life').textContent='♥'.repeat(lives)+'♡'.repeat(3-lives);
       document.getElementById('bar').style.width=(done.size/17*100)+'%';
       [...goalGrid.children].forEach((el,i)=>el.classList.toggle('done',done.has(i)));
     }
     function reset(){
-      player={x:400,y:250,r:18}; items=[]; pollution=[]; score=0; seconds=60; done=new Set(); spawnTimer=0;
+      player={x:400,y:250,r:18}; items=[]; pollution=[]; powerups=[]; score=0; seconds=75; done=new Set(); spawnTimer=0;
+      lives=3; combo=1; shield=0; invulnerable=0; comboTimer=0;
       document.getElementById('mission').innerHTML='<strong>지구를 위한 행동 하나를 선택하면</strong><br>목표와 퀴즈가 나타납니다.';
+      document.getElementById('targetBadge').textContent='?';
+      document.getElementById('targetBadge').style.background='#29416d';
+      document.getElementById('targetName').textContent='미션 시작 대기 중';
       updateHUD();
     }
     function spawn(){
@@ -175,6 +202,9 @@
         const goal=available[Math.floor(Math.random()*available.length)];
         items.push({x,y,r:14,goal,phase:Math.random()*6});
       } else pollution.push({x,y,r:12+Math.random()*8,type:Math.random()<.5?'plastic':'smoke',phase:0});
+      if(Math.random()<.08){
+        powerups.push({x:40+Math.random()*720,y:40+Math.random()*420,r:13,type:Math.random()<.5?'shield':'heart',phase:0});
+      }
       for(let i=pollution.length-1;i>=0;i--)if(pollution[i].phase>9)pollution.splice(i,1);
     }
     function drawPlayer(){
@@ -207,7 +237,24 @@
         ctx.shadowBlur=0; ctx.fillStyle='#fff'; ctx.font='bold 16px system-ui'; ctx.textAlign='center';ctx.textBaseline='middle';
         ctx.fillText(o.goal+1,0,1); ctx.restore(); o.phase+=.04;
       });
+      powerups.forEach(p=>{
+        ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.phase);
+        ctx.shadowColor=p.type==='shield'?'#67f7ff':'#ff7b84'; ctx.shadowBlur=18;
+        ctx.fillStyle=p.type==='shield'?'#67f7ff':'#ff7b84'; ctx.beginPath(); ctx.arc(0,0,14,0,Math.PI*2); ctx.fill();
+        ctx.rotate(-p.phase); ctx.fillStyle='#071022'; ctx.font='bold 16px system-ui'; ctx.textAlign='center';ctx.textBaseline='middle';
+        ctx.fillText(p.type==='shield'?'S':'♥',0,1); ctx.restore(); p.phase+=.04;
+      });
+      if(shield>0){
+        ctx.save(); ctx.translate(player.x,player.y); ctx.strokeStyle='#67f7ff'; ctx.lineWidth=3;
+        ctx.shadowColor='#67f7ff'; ctx.shadowBlur=18; ctx.beginPath(); ctx.arc(0,0,27+Math.sin(performance.now()/100)*2,0,Math.PI*2);ctx.stroke();ctx.restore();
+      }
       drawPlayer();
+    }
+    let toastTimer=null;
+    function showToast(text){
+      const toast=document.getElementById('toast');
+      toast.textContent=text; toast.classList.add('show');
+      clearTimeout(toastTimer); toastTimer=setTimeout(()=>toast.classList.remove('show'),1400);
     }
     function openQuiz(goal){
       paused=true; quiz.classList.add('open');
@@ -222,11 +269,13 @@
           quiz.dataset.locked='1';
           if(idx===1){
             btn.classList.add('correct'); document.getElementById('feedback').textContent='정답! 목표 달성 🎉';
-            done.add(goal); score+=100;
+            combo=Math.min(5,combo+1); comboTimer=8; done.add(goal); score+=100*combo;
             document.getElementById('mission').innerHTML=`<strong>목표 ${goal+1}: ${goalNames[goal]}</strong><br>지속가능한 지구를 위한 중요한 행동입니다.`;
             updateHUD();
+            showToast(`+${100*combo}점 · 콤보 x${combo}`);
             setTimeout(closeQuiz,850);
           }else{
+            combo=1; updateHUD();
             btn.classList.add('wrong'); document.getElementById('feedback').textContent='다시 생각해 보세요. 정답은 첫 번째 선택지입니다!';
             setTimeout(()=>{quiz.dataset.locked='';btn.classList.remove('wrong');},700);
           }
@@ -237,6 +286,12 @@
     }
     function closeQuiz(){
       quiz.classList.remove('open'); paused=false;
+      const next=[...Array(17).keys()].find(i=>!done.has(i));
+      if(next!==undefined){
+        document.getElementById('targetBadge').textContent=next+1;
+        document.getElementById('targetBadge').style.background=colors[next];
+        document.getElementById('targetName').textContent=goalNames[next];
+      }
       if(done.size===17) end(true);
     }
     function end(won){
@@ -250,6 +305,9 @@
     }
     function update(dt){
       const speed=210;
+      if(invulnerable>0)invulnerable-=dt;
+      if(shield>0)shield-=dt;
+      if(comboTimer>0){comboTimer-=dt;if(comboTimer<=0){combo=1;updateHUD()}}
       if(keys.ArrowLeft||keys.a)player.x-=speed*dt;
       if(keys.ArrowRight||keys.d)player.x+=speed*dt;
       if(keys.ArrowUp||keys.w)player.y-=speed*dt;
@@ -262,10 +320,30 @@
         p.x+=(400-p.x)*dt*.018; p.y+=(250-p.y)*dt*.018;
       });
       for(let i=items.length-1;i>=0;i--){
-        const o=items[i]; if(Math.hypot(o.x-player.x,o.y-player.y)<o.r+player.r){items.splice(i,1);openQuiz(o.goal);}
+        const o=items[i]; if(Math.hypot(o.x-player.x,o.y-player.y)<o.r+player.r){
+          items.splice(i,1);
+          document.getElementById('targetBadge').textContent=o.goal+1;
+          document.getElementById('targetBadge').style.background=colors[o.goal];
+          document.getElementById('targetName').textContent=goalNames[o.goal];
+          openQuiz(o.goal);
+        }
+      }
+      for(let i=powerups.length-1;i>=0;i--){
+        const p=powerups[i];
+        if(Math.hypot(p.x-player.x,p.y-player.y)<p.r+player.r){
+          powerups.splice(i,1);
+          if(p.type==='shield'){shield=8;showToast('보호막 8초 획득!')}
+          else{lives=Math.min(5,lives+1);score+=50;showToast('하트 +1 · 보너스 50점');updateHUD()}
+        }
       }
       for(const p of pollution){
-        if(Math.hypot(p.x-player.x,p.y-player.y)<p.r+player.r){score=Math.max(0,score-12);p.x=-100;}
+        if(Math.hypot(p.x-player.x,p.y-player.y)<p.r+player.r&&invulnerable<=0){
+          p.x=-100;
+          if(shield>0){shield=0;showToast('보호막이 오염을 막았어요!')}
+          else{lives--;combo=1;invulnerable=1.5;score=Math.max(0,score-50);showToast('오염 피해 -1 하트');}
+          updateHUD();
+          if(lives<=0)end(false);
+        }
       }
     }
     function loop(t){
@@ -295,6 +373,15 @@
       el.addEventListener('pointerleave',()=>keys[key]=false);
     }
     bind('left','ArrowLeft');bind('right','ArrowRight');bind('up','ArrowUp');bind('down','ArrowDown');
+    document.getElementById('pause').onclick=()=>{
+      if(!running||quiz.classList.contains('open'))return;
+      paused=!paused;
+      document.getElementById('pause').textContent=paused?'▶':'Ⅱ';
+      showToast(paused?'게임 일시정지':'게임 재개');
+    };
+    document.getElementById('restart').onclick=()=>{
+      if(confirm('게임을 처음부터 다시 시작할까요?'))start();
+    };
     updateHUD(); draw();
   })();
   </script>
