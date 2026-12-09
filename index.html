@@ -3,262 +3,216 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>초록빛 섬마을 - SDGs 에코 빌더</title>
+<title>오션 히어로 - 바다를 구해줘!</title>
 <style>
-:root{color-scheme:dark;--ink:#f4fff8;--muted:#a9c8b7;--line:#345d56;--mint:#72f0bd;--gold:#ffda7a}
+:root{color-scheme:dark;--aqua:#80fff0;--blue:#6ebdff}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0,#235a61 0,#102d3a 48%,#091822 100%);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
-.wrap{width:min(1180px,100%);margin:auto;padding:20px}
-header{display:flex;justify-content:space-between;align-items:end;gap:18px;margin-bottom:16px}
-h1{margin:0;color:#9bffd0;font-size:clamp(28px,5vw,48px);letter-spacing:1px;text-shadow:0 0 24px #70f4bb55}
-header p{margin:5px 0 0;color:#b8d5ca;font-size:14px}
-.stats{display:flex;gap:8px;flex-wrap:wrap}
-.stat{min-width:88px;padding:8px 12px;border:1px solid var(--line);border-radius:13px;background:#102b30e8;text-align:center}
-.stat small{display:block;color:#a9c8b7;font-size:11px}.stat b{font-size:19px}
-.layout{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:14px}
-.gamebox{position:relative;overflow:hidden;border:2px solid #477f70;border-radius:20px;background:#147b9a;box-shadow:0 18px 55px #03121888}
-canvas{display:block;width:100%;height:auto;touch-action:manipulation}
-.side{display:flex;flex-direction:column;gap:12px}
-.card{padding:14px;border:1px solid var(--line);border-radius:15px;background:#102b30e8;box-shadow:0 8px 25px #03121833}
-.card h2{margin:0 0 10px;color:#a9ffd0;font-size:15px}
-.buildings{display:grid;grid-template-columns:1fr 1fr;gap:7px}
-.build{min-height:76px;border:1px solid #3c675d;border-radius:12px;background:#183c3b;color:white;text-align:left;padding:9px;cursor:pointer;transition:transform .15s,border-color .15s,background .15s}
-.build:hover{transform:translateY(-2px);border-color:var(--mint)}
-.build.selected{border-color:var(--mint);background:#205344;box-shadow:0 0 0 2px #72f0bd38}
-.build:disabled{opacity:.42;cursor:not-allowed}
-.build .icon{font-size:22px;display:block}.build b{display:block;font-size:12px}.build small{color:#c1ddcf}
-.meter{margin:9px 0}.meter-label{display:flex;justify-content:space-between;margin-bottom:4px;color:#c5ddcf;font-size:12px}
-.track{height:9px;border-radius:99px;background:#203d40;overflow:hidden}.track i{display:block;height:100%;width:0;border-radius:99px;transition:width .4s}
-.mission{color:#d7e9dd;font-size:13px;line-height:1.55;min-height:58px}
-.mission strong{color:var(--gold)}
-.actions{display:flex;gap:7px;margin-top:8px}
-.small-btn{flex:1;padding:9px;border:1px solid #477467;border-radius:10px;background:#173c3b;color:#effff5;font-weight:bold;cursor:pointer}
-.small-btn:hover{background:#21574a}
-.hint{color:#abc6ba;font-size:12px;line-height:1.5;margin:8px 0 0}
-.toast{position:absolute;top:15px;left:50%;z-index:3;transform:translate(-50%,-10px);opacity:0;padding:9px 16px;border:1px solid #b5ffe0;border-radius:99px;background:#0d2925ed;color:#fff;font-weight:bold;white-space:nowrap;pointer-events:none;transition:.2s}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0,#155276 0,#09283f 54%,#041522 100%);color:#f5fdff;font-family:system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+.wrap{width:min(1120px,100%);margin:auto;padding:18px}
+header{display:flex;justify-content:space-between;align-items:end;gap:14px;margin-bottom:12px}
+h1{margin:0;color:var(--aqua);font-size:clamp(28px,5vw,50px);letter-spacing:2px;text-shadow:0 0 24px #48f7e877}
+header p{margin:3px 0 0;color:#aed6e8;font-size:13px;letter-spacing:1px}
+.hud{display:flex;gap:7px;flex-wrap:wrap}
+.stat{min-width:84px;padding:8px 11px;text-align:center;border:1px solid #34718a;border-radius:12px;background:#08263be8}
+.stat small{display:block;color:#a6cbd9;font-size:10px;letter-spacing:1px}.stat b{font-size:19px}
+.gamebox{position:relative;overflow:hidden;border:2px solid #37849a;border-radius:19px;background:#08698a;box-shadow:0 18px 55px #00131eaa}
+canvas{display:block;width:100%;height:auto;touch-action:none}
+.overlay{position:absolute;inset:0;z-index:3;display:grid;place-items:center;padding:22px;text-align:center;background:#041727c9;backdrop-filter:blur(5px)}
+.panel{max-width:570px}.panel h2{margin:0;color:#b9fff0;font-size:clamp(28px,5vw,44px)}.panel p{color:#d5edf3;line-height:1.7}
+.start{border:0;border-radius:99px;padding:13px 30px;background:linear-gradient(100deg,#49e9c2,#87e6ff);color:#042538;font-weight:900;font-size:16px;cursor:pointer;box-shadow:0 8px 28px #5bf2dd55}
+.bar{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-top:10px;color:#b0d1dc;font-size:12px}
+.pill{border:1px solid #34718a;border-radius:99px;background:#0b2d42;padding:7px 12px}
+.controls{display:flex;justify-content:center;align-items:center;gap:9px;margin-top:12px}
+.dpad{display:grid;grid-template-columns:repeat(3,52px);grid-template-rows:repeat(2,46px);gap:5px}
+.dpad button,.dash{border:1px solid #43869a;border-radius:12px;background:#103b53;color:white;font-size:20px;touch-action:none}
+.dpad button:nth-child(1){grid-column:2}.dpad button:nth-child(2){grid-column:1;grid-row:2}.dpad button:nth-child(3){grid-column:2;grid-row:2}.dpad button:nth-child(4){grid-column:3;grid-row:2}
+.dash{height:97px;padding:0 18px;font-size:14px;font-weight:bold;color:#afffe9}
+.toast{position:absolute;top:15px;left:50%;z-index:4;transform:translate(-50%,-10px);opacity:0;padding:9px 16px;border:1px solid #afffee;border-radius:99px;background:#06233bed;color:#fff;font-weight:bold;pointer-events:none;transition:.2s}
 .toast.show{opacity:1;transform:translate(-50%,0)}
-.overlay{position:absolute;inset:0;z-index:4;display:grid;place-items:center;padding:24px;text-align:center;background:#071b1dcc;backdrop-filter:blur(7px)}
-.panel{max-width:510px}.panel h2{margin:0;font-size:clamp(28px,5vw,42px);color:#afffd1}.panel p{color:#d2e8dc;line-height:1.7}
-.start{border:0;border-radius:99px;padding:13px 28px;background:linear-gradient(100deg,#74eeb4,#d6f276);color:#102a23;font-size:16px;font-weight:900;cursor:pointer;box-shadow:0 8px 26px #6cedb444}
-.legend{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.tag{padding:5px 8px;border-radius:99px;background:#1a3b3b;color:#d4eadb;font-size:11px}
-@media(max-width:850px){.wrap{padding:12px}.layout{grid-template-columns:1fr}.side{display:grid;grid-template-columns:1fr 1fr}.side .card:first-child{grid-column:1/-1}.stats{margin-top:12px}header{display:block}}
-@media(max-width:520px){.side{display:flex}.stat{min-width:72px;flex:1}.stat b{font-size:17px}.buildings{grid-template-columns:repeat(3,1fr)}.build{min-height:70px;padding:7px}.wrap{padding:9px}}
+@media(max-width:700px){.wrap{padding:10px}header{display:block}.hud{margin-top:10px}.stat{flex:1;min-width:66px}.stat b{font-size:16px}.bar{font-size:11px}}
+@media(min-width:701px){.controls{display:none}}
 </style>
 </head>
 <body>
 <main class="wrap">
   <header>
-    <div><h1>초록빛 섬마을</h1><p>SDGs 에코 빌더 · 내가 만드는 지속가능한 미래</p></div>
-    <div class="stats">
-      <div class="stat"><small>마을 코인</small><b id="coins">💰 45</b></div>
-      <div class="stat"><small>환경 점수</small><b id="eco">🌱 0</b></div>
-      <div class="stat"><small>행복도</small><b id="happy">😊 50%</b></div>
-      <div class="stat"><small>마을 레벨</small><b id="level">🏝️ 1</b></div>
+    <div><h1>오션 히어로</h1><p>OCEAN RESCUE · 플라스틱 제로 대작전</p></div>
+    <div class="hud">
+      <div class="stat"><small>점수</small><b id="score">0000</b></div>
+      <div class="stat"><small>최고 기록</small><b id="best">0000</b></div>
+      <div class="stat"><small>콤보</small><b id="combo">x1</b></div>
+      <div class="stat"><small>산소</small><b id="time">60</b></div>
+      <div class="stat"><small>하트</small><b id="lives">♥♥♥</b></div>
     </div>
   </header>
-  <div class="layout">
-    <section class="gamebox">
-      <canvas id="island" width="900" height="600" aria-label="클릭해서 지속가능한 섬마을을 건설하는 게임"></canvas>
-      <div class="toast" id="toast"></div>
-      <div class="overlay" id="overlay">
-        <div class="panel">
-          <h2>작은 섬을 최고의 마을로!</h2>
-          <p>태양광 발전소, 숲, 정원, 집을 배치해 나만의 섬을 만들어 보세요.<br>반짝이는 보급품을 누르면 코인을 얻고, 쓰레기는 콕 눌러 치워요!</p>
-          <button class="start" id="start">마을 만들기</button>
-          <div class="legend" style="justify-content:center"><span class="tag">퀴즈 없음</span><span class="tag">자유 건설</span><span class="tag">마우스·터치 조작</span></div>
-        </div>
+  <section class="gamebox">
+    <canvas id="game" width="900" height="560" aria-label="바다 쓰레기를 줍고 해양 생물을 구하는 액션 게임"></canvas>
+    <div class="toast" id="toast"></div>
+    <div class="overlay" id="overlay">
+      <div class="panel">
+        <h2 id="headline">바다를 구할 시간!</h2>
+        <p id="message">바다를 헤엄치며 플라스틱을 모으고 해파리를 피하세요.<br>바다거북을 구하면 보너스 점수! 대시로 위험을 돌파하세요.</p>
+        <button class="start" id="start">출동하기</button>
+        <p style="font-size:12px">이동: 방향키 / WASD · 대시: Space · 모바일은 아래 조작 버튼</p>
       </div>
-    </section>
-    <aside class="side">
-      <section class="card">
-        <h2>무엇을 지을까요?</h2>
-        <div class="buildings" id="buildings"></div>
-        <p class="hint">건물을 고르고 빈 땅을 눌러 지어요. 코인은 시간이 지나면 조금씩 모여요.</p>
-      </section>
-      <section class="card">
-        <h2>마을 현황</h2>
-        <div class="meter"><div class="meter-label"><span>자연 환경</span><b id="ecoLabel">0 / 100</b></div><div class="track"><i id="ecoBar" style="background:linear-gradient(90deg,#43c783,#b4f575)"></i></div></div>
-        <div class="meter"><div class="meter-label"><span>주민 행복</span><b id="happyLabel">50 / 100</b></div><div class="track"><i id="happyBar" style="background:linear-gradient(90deg,#ffd166,#ff9f70)"></i></div></div>
-        <h2 style="margin-top:15px">오늘의 도전</h2>
-        <div class="mission" id="mission">첫 건물을 지어 마을의 미래를 시작해요!</div>
-        <div class="actions"><button class="small-btn" id="pause">Ⅱ 일시정지</button><button class="small-btn" id="restart">↻ 새 섬</button></div>
-      </section>
-      <section class="card">
-        <h2>섬의 생태계</h2>
-        <div class="mission" id="log">바닷바람이 불어요. 어떤 마을을 만들까요?</div>
-      </section>
-    </aside>
+    </div>
+  </section>
+  <div class="bar"><span class="pill">🧴 쓰레기 +점수 · 🐢 구조 +보너스 · 🪼 해파리 -하트</span><span class="pill" id="status">깨끗한 바다를 위해 출동!</span></div>
+  <div class="controls">
+    <div class="dpad">
+      <button data-key="ArrowUp" aria-label="위">▲</button>
+      <button data-key="ArrowLeft" aria-label="왼쪽">◀</button>
+      <button data-key="ArrowDown" aria-label="아래">▼</button>
+      <button data-key="ArrowRight" aria-label="오른쪽">▶</button>
+    </div>
+    <button class="dash" id="dash">⚡ 대시</button>
   </div>
 </main>
 <script>
 (()=>{
-  const canvas=document.getElementById('island'),ctx=canvas.getContext('2d');
-  const cols=8,rows=6,tw=82,th=65,gap=8,ox=93,oy=83;
-  const kinds=[
-    {id:'tree',name:'작은 숲',icon:'🌳',cost:12,eco:12,happy:2,coin:.05},
-    {id:'solar',name:'태양광',icon:'☀️',cost:22,eco:8,happy:3,coin:.22},
-    {id:'garden',name:'마을 정원',icon:'🌻',cost:18,eco:9,happy:10,coin:.06},
-    {id:'home',name:'친환경 집',icon:'🏡',cost:20,eco:3,happy:12,coin:.12},
-    {id:'recycle',name:'재활용 센터',icon:'♻️',cost:25,eco:7,happy:4,coin:.3},
-    {id:'wind',name:'풍력 발전기',icon:'🌬️',cost:30,eco:10,happy:4,coin:.35}
-  ];
-  let tiles=Array(cols*rows).fill(null),selected='tree',coins=45,eco=0,happy=50,level=1,playing=false,paused=false;
-  let last=0,elapsed=0,dropTimer=4,trashTimer=10,drops=[],trash=[],clouds=[],toastTimer;
-  const byId=id=>document.getElementById(id);
-  const buttons=byId('buildings');
-  kinds.forEach(k=>{
-    const b=document.createElement('button');b.className='build';b.dataset.kind=k.id;
-    b.innerHTML=`<span class="icon">${k.icon}</span><b>${k.name}</b><small>💰 ${k.cost}</small>`;
-    b.onclick=()=>{selected=k.id;refreshButtons();say(`${k.icon} ${k.name} 선택! 빈 땅을 눌러 지어요.`)};
-    buttons.appendChild(b);
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
+const W=canvas.width,H=canvas.height,player={x:170,y:H/2,r:22,speed:265};
+const keys={};let objects=[],bubbles=[],fish=[],running=false,paused=false,score=0,best=0,lives=3,time=60,combo=1,comboClock=0,last=0,spawn=0,turtleSpawn=6,dashTime=0,dashWait=0,invuln=0,elapsed=0,timer=null,toastTimer;
+try{best=Number(localStorage.getItem('oceanHeroBest')||0)}catch(e){best=0}
+const byId=id=>document.getElementById(id);
+function hud(){
+  byId('score').textContent=String(score).padStart(4,'0');
+  byId('best').textContent=String(best).padStart(4,'0');
+  byId('combo').textContent='x'+combo;
+  byId('time').textContent=time;
+  byId('lives').textContent='♥'.repeat(lives)+'♡'.repeat(3-lives);
+}
+function say(text){
+  byId('status').textContent=text;const el=byId('toast');el.textContent=text;el.classList.add('show');
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),1250);
+}
+function addObject(type){
+  const y=70+Math.random()*(H-140);
+  const base={x:W+45,y,r:type==='jelly'?25:20,vx:150+Math.random()*100,phase:Math.random()*7};
+  if(type==='trash')objects.push({...base,type,emoji:['🧴','🥤','🛍️','🥫'][Math.floor(Math.random()*4)],value:10});
+  else if(type==='jelly')objects.push({...base,type,emoji:'🪼',r:25,vx:175+Math.random()*95});
+  else if(type==='turtle')objects.push({...base,type,emoji:'🐢',r:25,vx:105+Math.random()*45});
+  else objects.push({...base,type:'bubble',emoji:'🫧',r:20,vx:125,value:30});
+}
+function background(){
+  const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#31a6bd');g.addColorStop(.38,'#117c9b');g.addColorStop(1,'#064065');
+  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  ctx.fillStyle='#ffdf9a';ctx.globalAlpha=.16;ctx.beginPath();ctx.arc(740,95,58,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
+  for(let i=0;i<13;i++){
+    const x=(i*91-elapsed*38%1000+1000)%1000,y=40+(i*137)%450;
+    ctx.strokeStyle='#d5fff31a';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x,y,30+i%3*12,6,0,0,Math.PI*2);ctx.stroke();
+  }
+  ctx.fillStyle='#164c53';ctx.beginPath();ctx.moveTo(0,H-76);
+  for(let x=0;x<=W;x+=40)ctx.lineTo(x,H-70+Math.sin(x*.025+elapsed*.8)*13);
+  ctx.lineTo(W,H);ctx.lineTo(0,H);ctx.fill();
+  for(let i=0;i<12;i++){
+    const x=(i*89-elapsed*20%950+950)%950,y=H-62-(i*37%55);
+    ctx.fillStyle=i%2?'#62c48b':'#82d38b';ctx.beginPath();ctx.ellipse(x,y,5,18,Math.sin(i)*.2,0,Math.PI*2);ctx.fill();
+  }
+  bubbles.forEach(b=>{
+    ctx.strokeStyle='#d7fff877';ctx.lineWidth=2;ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,Math.PI*2);ctx.stroke();
+    ctx.fillStyle='#fff9';ctx.beginPath();ctx.arc(b.x-b.r*.35,b.y-b.r*.35,2,0,Math.PI*2);ctx.fill();
   });
-  function refreshButtons(){
-    [...buttons.children].forEach((b,i)=>{const k=kinds[i];b.classList.toggle('selected',k.id===selected);b.disabled=coins<k.cost});
-  }
-  function say(text){
-    byId('log').textContent=text;
-    const t=byId('toast');t.textContent=text;t.classList.add('show');
-    clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),1500);
-  }
-  function updateStats(){
-    const built=tiles.filter(Boolean),ecoRaw=built.reduce((n,k)=>n+k.eco,0),happyRaw=built.reduce((n,k)=>n+k.happy,0);
-    eco=Math.min(100,Math.round(ecoRaw));happy=Math.max(0,Math.min(100,Math.round(50+happyRaw- Math.max(0,trash.length-2)*3)));
-    level=1+Math.floor(built.length/5);
-    byId('coins').textContent='💰 '+Math.floor(coins);
-    byId('eco').textContent='🌱 '+eco;byId('happy').textContent='😊 '+happy+'%';byId('level').textContent='🏝️ '+level;
-    byId('ecoLabel').textContent=eco+' / 100';byId('happyLabel').textContent=happy+' / 100';
-    byId('ecoBar').style.width=eco+'%';byId('happyBar').style.width=happy+'%';
-    const types=new Set(built.map(k=>k.id));
-    if(built.length===0)byId('mission').innerHTML='첫 건물을 지어 마을의 미래를 시작해요!';
-    else if(eco>=100&&happy>=85)byId('mission').innerHTML='<strong>대성공!</strong> 자연과 주민이 모두 행복한 섬을 만들었어요! 더 꾸며보세요.';
-    else if(types.size<3)byId('mission').innerHTML=`건물 종류 ${types.size}/3 · 서로 다른 시설 3가지를 지어 마을 레벨을 올려요.`;
-    else byId('mission').innerHTML=`건물 ${built.length}개 · 환경 점수 ${eco}/100 · 행복도 ${happy}%를 높여 보세요!`;
-    refreshButtons();
-  }
-  function tileRect(i){const x=i%cols,y=Math.floor(i/cols);return{x:ox+x*(tw+gap),y:oy+y*(th+gap),w:tw,h:th}}
-  function rounded(x,y,w,h,r,color){
-    ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill();
-  }
-  function drawWater(){
-    const g=ctx.createLinearGradient(0,0,0,600);g.addColorStop(0,'#2fb7c3');g.addColorStop(1,'#16799b');ctx.fillStyle=g;ctx.fillRect(0,0,900,600);
-    for(let i=0;i<42;i++){
-      const x=(i*173+elapsed*9)%930-15,y=(i*89+Math.sin(elapsed*.7+i)*16)%590;
-      ctx.strokeStyle=`rgba(205,255,245,${.08+(i%4)*.025})`;ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x,y,10+i%6,3,0,0,Math.PI*2);ctx.stroke();
-    }
-    ctx.save();ctx.shadowColor='#063b3b';ctx.shadowBlur=30;ctx.fillStyle='#a1db9a';ctx.beginPath();ctx.ellipse(450,305,365,245,0,0,Math.PI*2);ctx.fill();ctx.restore();
-    ctx.fillStyle='#68bd7c';ctx.beginPath();ctx.ellipse(450,297,355,232,0,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle='#87cf82';ctx.beginPath();ctx.ellipse(448,290,330,210,0,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle='#ffffff30';ctx.beginPath();ctx.ellipse(450,520,150,13,0,0,Math.PI*2);ctx.fill();
-  }
-  function drawBuilding(k,x,y,index){
-    const bob=Math.sin(elapsed*2+index)*1.5;
-    ctx.save();ctx.translate(x,y+bob);
-    ctx.fillStyle='#1c533b55';ctx.beginPath();ctx.ellipse(0,18,28,8,0,0,Math.PI*2);ctx.fill();
-    if(k.id==='solar'){
-      ctx.fillStyle='#485d67';ctx.fillRect(-21,-2,42,18);
-      ctx.fillStyle='#58bde0';ctx.fillRect(-19,0,16,7);ctx.fillRect(2,0,16,7);ctx.fillRect(-19,9,16,6);ctx.fillRect(2,9,16,6);
-      ctx.strokeStyle='#d9faff';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(-2,0);ctx.lineTo(-2,15);ctx.moveTo(-20,8);ctx.lineTo(19,8);ctx.stroke();
-      ctx.fillStyle='#777b60';ctx.fillRect(-3,16,6,9);
-    }else if(k.id==='wind'){
-      ctx.strokeStyle='#f5fff0';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(0,-25);ctx.lineTo(0,20);ctx.stroke();
-      ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(0,-25,4,0,Math.PI*2);ctx.fill();
-      for(let a=0;a<3;a++){const ang=elapsed*1.6+a*2.094;ctx.save();ctx.translate(0,-25);ctx.rotate(ang);ctx.fillStyle='#f7fff0';ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(3,-9,2,-23);ctx.quadraticCurveTo(-3,-16,0,0);ctx.fill();ctx.restore()}
-    }else if(k.id==='home'){
-      rounded(-21,-4,42,29,5,'#fff0c8');ctx.fillStyle='#e98761';ctx.beginPath();ctx.moveTo(-25,-4);ctx.lineTo(0,-23);ctx.lineTo(25,-4);ctx.closePath();ctx.fill();
-      ctx.fillStyle='#6fc5c3';ctx.fillRect(-14,3,9,10);ctx.fillRect(6,3,9,10);ctx.fillStyle='#98654b';ctx.fillRect(-4,10,9,15);
-      ctx.fillStyle='#78bd63';ctx.fillRect(-20,-8,40,4);
-    }else if(k.id==='recycle'){
-      rounded(-20,-9,40,32,5,'#f3dfab');ctx.fillStyle='#429b7b';ctx.fillRect(-16,-4,32,6);ctx.fillStyle='#5e8790';ctx.fillRect(-14,5,11,14);ctx.fillRect(3,5,11,14);
-      ctx.fillStyle='#fff';ctx.font='bold 17px system-ui';ctx.textAlign='center';ctx.fillText('♻',0,3);
-    }else{
-      const isTree=k.id==='tree';
-      ctx.fillStyle=isTree?'#855f3f':'#8c663c';ctx.fillRect(-3,0,6,21);
-      ctx.fillStyle=isTree?'#277e56':'#428f54';ctx.beginPath();ctx.arc(0,-9,isTree?18:17,0,Math.PI*2);ctx.fill();
-      ctx.fillStyle=isTree?'#43aa6b':'#6dbf67';ctx.beginPath();ctx.arc(-7,-14,8,0,Math.PI*2);ctx.arc(7,-14,8,0,Math.PI*2);ctx.fill();
-      if(k.id==='garden'){ctx.fillStyle='#ffd55d';for(let j=0;j<3;j++){ctx.beginPath();ctx.arc(-10+j*10,3+Math.sin(j)*4,3,0,Math.PI*2);ctx.fill()}}
-    }
+  fish.forEach(f=>{
+    ctx.save();ctx.translate(f.x,f.y);ctx.scale(f.dir,1);ctx.fillStyle=f.color;ctx.beginPath();ctx.ellipse(0,0,12,6,0,0,Math.PI*2);ctx.fill();
+    ctx.beginPath();ctx.moveTo(-10,0);ctx.lineTo(-18,-6);ctx.lineTo(-18,6);ctx.closePath();ctx.fill();ctx.fillStyle='#062d42';ctx.beginPath();ctx.arc(6,-1,1.3,0,Math.PI*2);ctx.fill();ctx.restore();
+  });
+}
+function drawDiver(){
+  ctx.save();ctx.translate(player.x,player.y);ctx.rotate(Math.sin(elapsed*8)*.04);
+  if(invuln>0&&Math.floor(elapsed*14)%2===0)ctx.globalAlpha=.38;
+  ctx.shadowColor='#65fff0';ctx.shadowBlur=dashTime>0?28:12;
+  ctx.fillStyle='#ffd16e';ctx.beginPath();ctx.ellipse(-23,4,13,7,Math.sin(elapsed*12)*.35,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#f2f7ec';ctx.beginPath();ctx.ellipse(0,0,20,15,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#31d6c6';ctx.beginPath();ctx.ellipse(3,2,13,11,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#d9faff';ctx.beginPath();ctx.arc(12,-5,9,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#38a9c5';ctx.beginPath();ctx.arc(14,-5,6,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#102f4b';ctx.beginPath();ctx.arc(16,-6,1.5,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#ffb84d';ctx.fillRect(-6,13,8,7);ctx.fillRect(7,12,7,6);
+  if(dashTime>0){ctx.strokeStyle='#fff2a1';ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,28+Math.sin(elapsed*30)*3,0,Math.PI*2);ctx.stroke()}
+  ctx.restore();
+}
+function draw(){
+  background();
+  objects.forEach(o=>{
+    ctx.save();ctx.translate(o.x,o.y+Math.sin(o.phase)*6);
+    if(o.type==='trash'){ctx.shadowColor='#ffe29a';ctx.shadowBlur=15}
+    if(o.type==='jelly'){ctx.shadowColor='#ff91d3';ctx.shadowBlur=18}
+    if(o.type==='turtle'){ctx.shadowColor='#9cff9d';ctx.shadowBlur=20}
+    ctx.font=`${o.type==='jelly'?38:35}px system-ui`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(o.emoji,0,0);
+    if(o.type==='turtle'){ctx.font='bold 11px system-ui';ctx.fillStyle='#fff';ctx.fillText('구해줘!',0,-28)}
     ctx.restore();
-  }
-  function draw(){
-    drawWater();
-    for(let i=0;i<tiles.length;i++){
-      const r=tileRect(i),occupied=tiles[i];
-      rounded(r.x,r.y+4,r.w,r.h,12,'#35734e');
-      rounded(r.x,r.y,r.w,r.h,12,occupied?'#9cda89':'#8bd17e');
-      ctx.strokeStyle=occupied?'#d8f6aa':'#b8e9a1';ctx.lineWidth=1.5;
-      ctx.beginPath();ctx.roundRect(r.x+1,r.y+1,r.w-2,r.h-2,11);ctx.stroke();
-      if(!occupied){
-        ctx.fillStyle='#579b62';ctx.beginPath();ctx.arc(r.x+15,r.y+15,2,0,Math.PI*2);ctx.arc(r.x+63,r.y+44,2,0,Math.PI*2);ctx.fill();
-        if(playing&&!paused){ctx.fillStyle='#ffffffaa';ctx.font='20px system-ui';ctx.textAlign='center';ctx.fillText('+',r.x+r.w/2,r.y+39)}
-      }else drawBuilding(occupied,r.x+r.w/2,r.y+r.h/2+2,i);
-    }
-    trash.forEach(t=>{
-      ctx.save();ctx.translate(t.x,t.y);ctx.rotate(Math.sin(elapsed*4+t.phase)*.15);
-      ctx.shadowColor='#ffbf5d';ctx.shadowBlur=12;ctx.font='22px system-ui';ctx.textAlign='center';ctx.fillText(t.type,0,0);ctx.restore();
-    });
-    drops.forEach(d=>{
-      const bob=Math.sin(elapsed*4+d.phase)*4;
-      ctx.save();ctx.shadowColor='#fff19a';ctx.shadowBlur=18;ctx.fillStyle='#fff2a1';ctx.beginPath();ctx.arc(d.x,d.y+bob,13,0,Math.PI*2);ctx.fill();
-      ctx.shadowBlur=0;ctx.font='15px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('💰',d.x,d.y+bob);ctx.restore();
-    });
-    clouds.forEach(cl=>{
-      ctx.fillStyle='#ffffffaa';ctx.font='30px system-ui';ctx.fillText('☁️',cl.x,cl.y);
-    });
-  }
-  function placeAt(px,py){
-    if(!playing||paused)return;
-    for(let i=0;i<tiles.length;i++){
-      const r=tileRect(i);
-      if(px>=r.x&&px<=r.x+r.w&&py>=r.y&&py<=r.y+r.h){
-        if(tiles[i]){say('여기는 이미 지었어요. 다른 빈 땅을 골라요!');return}
-        const k=kinds.find(item=>item.id===selected);
-        if(coins<k.cost){say('코인이 부족해요! 반짝이는 보급 코인을 눌러요.');return}
-        coins-=k.cost;tiles[i]=k;updateStats();say(`${k.icon} ${k.name} 완성! 마을이 더 푸르러졌어요.`);draw();return;
+  });
+  drawDiver();
+  if(!running&&!byId('overlay').hidden){} 
+}
+function collide(a,b){return Math.hypot(a.x-b.x,a.y-b.y)<a.r+b.r}
+function dash(){
+  if(!running||paused||dashWait>0)return;
+  dashTime=.22;dashWait=1.5;invuln=Math.max(invuln,.35);say('대시! 위험을 돌파해요!');
+}
+function update(dt){
+  elapsed+=dt;if(invuln>0)invuln-=dt;if(dashWait>0)dashWait-=dt;if(dashTime>0)dashTime-=dt;
+  if(comboClock>0){comboClock-=dt;if(comboClock<=0){combo=1;hud()}}
+  let dx=(keys.ArrowRight||keys.d?1:0)-(keys.ArrowLeft||keys.a?1:0);
+  let dy=(keys.ArrowDown||keys.s?1:0)-(keys.ArrowUp||keys.w?1:0);
+  const length=Math.hypot(dx,dy)||1,mult=dashTime>0?2.8:1;
+  player.x+=dx/length*player.speed*mult*dt;player.y+=dy/length*player.speed*mult*dt;
+  player.x=Math.max(32,Math.min(W-32,player.x));player.y=Math.max(48,Math.min(H-48,player.y));
+  for(let i=bubbles.length-1;i>=0;i--){bubbles[i].y-=bubbles[i].speed*dt;if(bubbles[i].y<-12)bubbles.splice(i,1)}
+  if(Math.random()<dt*1.6)bubbles.push({x:Math.random()*W,y:H+10,r:2+Math.random()*5,speed:18+Math.random()*44});
+  for(let i=fish.length-1;i>=0;i--){fish[i].x+=fish[i].dir*fish[i].speed*dt;if(fish[i].x<-40||fish[i].x>W+40)fish.splice(i,1)}
+  if(Math.random()<dt*.18)fish.push({x:Math.random()<.5?-20:W+20,y:90+Math.random()*390,dir:Math.random()<.5?1:-1,speed:30+Math.random()*45,color:['#ffc96b','#ff9cac','#9cf4df'][Math.floor(Math.random()*3)]});
+  spawn-=dt;if(spawn<=0){addObject(Math.random()<.63?'trash':Math.random()<.73?'jelly':'bubble');spawn=Math.max(.36,.9-score/1800)+Math.random()*.42}
+  turtleSpawn-=dt;if(turtleSpawn<=0){addObject('turtle');turtleSpawn=8+Math.random()*6}
+  for(let i=objects.length-1;i>=0;i--){
+    const o=objects[i];o.x-=o.vx*dt;o.phase+=dt*3;
+    if(collide(player,o)){
+      objects.splice(i,1);
+      if(o.type==='trash'){
+        score+=o.value*combo;combo=Math.min(8,combo+1);comboClock=3.2;
+        say(`플라스틱 제거! +${o.value*(combo-1)}점 · 콤보 x${combo-1}`);hud();
+      }else if(o.type==='bubble'){score+=30;dashWait=0;say('산소 버블! 대시 충전 + 보너스');hud()}
+      else if(o.type==='turtle'){score+=150;lives=Math.min(3,lives+1);combo=Math.min(8,combo+1);comboClock=3.2;say('바다거북 구조! +150점 🐢');hud()}
+      else if(o.type==='jelly'&&invuln<=0){
+        lives--;combo=1;comboClock=0;invuln=1.4;say('해파리에 닿았어요! 하트를 잃었어요');hud();
+        if(lives<=0)finish(false);
       }
-    }
+    }else if(o.x<-50)objects.splice(i,1);
   }
-  function pointer(e){
-    const rect=canvas.getBoundingClientRect(),x=(e.clientX-rect.left)*canvas.width/rect.width,y=(e.clientY-rect.top)*canvas.height/rect.height;
-    for(let i=drops.length-1;i>=0;i--){
-      if(Math.hypot(x-drops[i].x,y-drops[i].y)<25){drops.splice(i,1);coins+=8+Math.floor(Math.random()*9);updateStats();say('보급 코인 획득! 반짝이는 걸 또 찾아봐요.');draw();return}
-    }
-    for(let i=trash.length-1;i>=0;i--){
-      if(Math.hypot(x-trash[i].x,y-trash[i].y)<28){trash.splice(i,1);coins+=4;updateStats();say('쓰레기를 치웠어요! 섬이 깨끗해졌어요.');draw();return}
-    }
-    placeAt(x,y);
-  }
-  canvas.addEventListener('pointerdown',pointer);
-  function spawnDrop(){
-    drops.push({x:90+Math.random()*720,y:80+Math.random()*450,phase:Math.random()*6});
-    if(drops.length>4)drops.shift();
-  }
-  function spawnTrash(){
-    const r=tileRect(Math.floor(Math.random()*tiles.length));
-    trash.push({x:r.x+20+Math.random()*42,y:r.y+20+Math.random()*28,phase:Math.random()*6,type:['🧴','🥫','🧻'][Math.floor(Math.random()*3)]});
-    if(trash.length>7)trash.shift();updateStats();
-  }
-  function loop(t){
-    if(!playing)return;
-    const dt=Math.min((t-last)/1000,.05);last=t;
-    if(!paused){
-      elapsed+=dt;coins+=dt*(.45+tiles.filter(Boolean).reduce((n,k)=>n+k.coin,0));
-      dropTimer-=dt;trashTimer-=dt;
-      if(dropTimer<=0){spawnDrop();dropTimer=5+Math.random()*4}
-      if(trashTimer<=0&&Math.random()<.65){spawnTrash();trashTimer=12+Math.random()*9}
-      if(Math.floor(elapsed)%2===0&&Math.floor(elapsed)!==Math.floor(elapsed-dt))updateStats();
-    }
-    draw();requestAnimationFrame(loop);
-  }
-  function start(){
-    tiles=Array(cols*rows).fill(null);coins=45;eco=0;happy=50;level=1;elapsed=0;drops=[];trash=[];paused=false;playing=true;last=performance.now();dropTimer=3;trashTimer=8;
-    byId('overlay').style.display='none';byId('pause').textContent='Ⅱ 일시정지';updateStats();draw();requestAnimationFrame(loop);
-  }
-  byId('start').onclick=start;
-  byId('pause').onclick=()=>{
-    if(!playing)return;paused=!paused;byId('pause').textContent=paused?'▶ 계속하기':'Ⅱ 일시정지';say(paused?'잠깐 쉬어가요.':'마을 건설을 계속해요!');draw();
-  };
-  byId('restart').onclick=()=>{if(confirm('지금까지 만든 섬을 지우고 새로 시작할까요?'))start()};
-  updateStats();draw();
+}
+function frame(t){
+  if(!running)return;const dt=Math.min((t-last)/1000,.04);last=t;
+  if(!paused)update(dt);draw();requestAnimationFrame(frame);
+}
+function finish(won){
+  running=false;clearInterval(timer);
+  if(score>best){best=score;try{localStorage.setItem('oceanHeroBest',String(best))}catch(e){}}
+  hud();byId('headline').textContent=won?'바다가 살아났어요!':'작전 종료!';
+  byId('message').innerHTML=`최종 점수 <b>${score}</b> · 최고 기록 <b>${best}</b><br>쓰레기를 줍고 거북이를 구한 멋진 활약이었어요!`;
+  byId('start').textContent='다시 출동';byId('overlay').style.display='grid';
+}
+function start(){
+  objects=[];bubbles=[];fish=[];score=0;lives=3;time=60;combo=1;comboClock=0;spawn=.5;turtleSpawn=5;dashTime=0;dashWait=0;invuln=0;elapsed=0;
+  player.x=170;player.y=H/2;running=true;paused=false;last=performance.now();hud();
+  byId('overlay').style.display='none';byId('status').textContent='플라스틱을 줍고 거북이를 구해요!';
+  clearInterval(timer);timer=setInterval(()=>{if(running&&!paused){time--;hud();if(time<=0)finish(true)}},1000);
+  requestAnimationFrame(frame);
+}
+byId('start').onclick=start;
+document.addEventListener('keydown',e=>{
+  if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();
+  keys[e.key]=true;if((e.key===' '||e.key==='Shift')&&!e.repeat)dash();
+  if(e.key==='Enter'&&!running)start();
+});
+document.addEventListener('keyup',e=>keys[e.key]=false);
+document.querySelectorAll('.dpad button').forEach(button=>{
+  const key=button.dataset.key;
+  button.addEventListener('pointerdown',e=>{e.preventDefault();keys[key]=true});
+  ['pointerup','pointercancel','pointerleave'].forEach(name=>button.addEventListener(name,()=>keys[key]=false));
+});
+byId('dash').addEventListener('pointerdown',e=>{e.preventDefault();dash()});
+hud();draw();
 })();
 </script>
 </body>
