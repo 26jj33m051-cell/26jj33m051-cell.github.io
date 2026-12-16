@@ -207,6 +207,30 @@
       box(.025,.025,10.8,seamMat,i,.14,0,false);
     }
 
+    function addCrosswalk(centerX) {
+      for (let z=-4.35; z<=4.35; z+=1.45) {
+        box(.55,.035,1.05,mat.whiteLine,centerX-3.15,.145,z,false);
+        box(.55,.035,1.05,mat.whiteLine,centerX-1.05,.145,z,false);
+        box(.55,.035,1.05,mat.whiteLine,centerX+1.05,.145,z,false);
+        box(.55,.035,1.05,mat.whiteLine,centerX+3.15,.145,z,false);
+      }
+
+      const tactileMat=new THREE.MeshStandardMaterial({
+        color:0xd4bd45,roughness:.72
+      });
+      for (let x=centerX-3.8;x<=centerX+3.8;x+=.55) {
+        for (const z of [-5.15,5.15]) {
+          const dot=new THREE.Mesh(new THREE.CylinderGeometry(.12,.12,.025,8),tactileMat);
+          dot.position.set(x,.155,z);
+          dot.receiveShadow=true;
+          world.add(dot);
+        }
+      }
+    }
+
+    addCrosswalk(-13);
+    addCrosswalk(13);
+
     function makePerson() {
       const group = new THREE.Group();
       const skin = new THREE.MeshStandardMaterial({ color:0xf0c69f, roughness:.58 });
