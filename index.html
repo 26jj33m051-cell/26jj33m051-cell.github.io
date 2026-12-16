@@ -164,10 +164,12 @@
     const colliders = [];
 
     const mat = {
-      road: new THREE.MeshStandardMaterial({ color: 0x3d4a52, roughness: .88 }),
-      pavement: new THREE.MeshStandardMaterial({ color: 0xb9b4a4, roughness: .9 }),
+      road: new THREE.MeshStandardMaterial({ color: 0x343d42, roughness: .96, metalness: .02 }),
+      pavement: new THREE.MeshStandardMaterial({ color: 0xbebdb1, roughness: .82 }),
       grass: new THREE.MeshStandardMaterial({ color: 0x68a85d, roughness: 1 }),
-      line: new THREE.MeshStandardMaterial({ color: 0xf3d98a, roughness: .7 })
+      line: new THREE.MeshStandardMaterial({ color: 0xf1c95a, roughness: .68 }),
+      curb: new THREE.MeshStandardMaterial({ color: 0xa9aaa2, roughness: .88 }),
+      whiteLine: new THREE.MeshStandardMaterial({ color: 0xe9ece8, roughness: .65 })
     };
 
     const ground = new THREE.Mesh(new THREE.BoxGeometry(44, .2, 44), mat.grass);
@@ -187,13 +189,33 @@
     box(44,.08,8,mat.road,0,.02,0,false);
     box(8,.08,44,mat.road,-13,.02,0,false);
     box(8,.08,44,mat.road,13,.02,0,false);
-    box(9,.12,44,mat.pavement,0,.06,0,false);
+    box(44,.12,9,mat.pavement,0,.06,0,false);
     box(44,.12,9,mat.pavement,0,.06,0,false);
 
-    for (let i=-18;i<=18;i+=4) {
-      box(.12,.03,1.4,mat.line,i,.11,0,false);
-      box(1.4,.03,.12,mat.line,-13,.11,i,false);
-      box(1.4,.03,.12,mat.line,13,.11,i,false);
+    box(44,.16,1.15,mat.curb,0,.09,4.6,false);
+    box(44,.16,1.15,mat.curb,0,.09,-4.6,false);
+    box(44,.16,1.15,mat.curb,0,.09,4.6,false);
+    box(44,.16,1.15,mat.curb,0,.09,-4.6,false);
+    box(1.15,.16,44,mat.curb,-17.4,.09,0,false);
+    box(1.15,.16,44,mat.curb,-8.6,.09,0,false);
+    box(1.15,.16,44,mat.curb,8.6,.09,0,false);
+    box(1.15,.16,44,mat.curb,17.4,.09,0,false);
+
+    for (let i=-20;i<=20;i+=3.2) {
+      box(.12,.03,1.55,mat.whiteLine,i,.12,-1.6,false);
+      box(.12,.03,1.55,mat.whiteLine,i,.12,1.6,false);
+      box(.12,.03,1.55,mat.line,i,.125,0,false);
+      box(1.55,.03,.12,mat.whiteLine,-14.6,.12,i,false);
+      box(1.55,.03,.12,mat.whiteLine,-11.4,.12,i,false);
+      box(1.55,.03,.12,mat.whiteLine,11.4,.12,i,false);
+      box(1.55,.03,.12,mat.whiteLine,14.6,.12,i,false);
+    }
+
+    const seamMat=new THREE.MeshStandardMaterial({color:0x252d31,roughness:.95});
+    for(let i=-18;i<20;i+=5) {
+      box(.025,.025,7.8,seamMat,i,.14,0,false);
+      box(.025,.025,7.8,seamMat,i,.14,13,false);
+      box(.025,.025,7.8,seamMat,i,.14,-13,false);
     }
 
     function makePerson() {
@@ -235,6 +257,7 @@
       const bodyMat = new THREE.MeshStandardMaterial({ color, roughness: .32, metalness: .35 });
       const glassMat = new THREE.MeshStandardMaterial({ color:0x1d3b46, roughness:.12, metalness:.5 });
       const tireMat = new THREE.MeshStandardMaterial({ color:0x15191b, roughness:.82 });
+      car.userData.wheels=[];
 
       const body = new THREE.Mesh(new THREE.BoxGeometry(2.6,.65,1.45), bodyMat);
       body.position.y=.65;
@@ -251,12 +274,26 @@
       roof.position.set(-.15,1.52,0);
       car.add(roof);
 
+      const frontLightMat=new THREE.MeshStandardMaterial({color:0xfff1bd,emissive:0xffd86a,emissiveIntensity:1.4,roughness:.25});
+      for(const z of [-.45,.45]) {
+        const light=new THREE.Mesh(new THREE.BoxGeometry(.08,.14,.24),frontLightMat);
+        light.position.set(1.34,.66,z);
+        car.add(light);
+      }
+      const tailLightMat=new THREE.MeshStandardMaterial({color:0x9f1f25,emissive:0xff2030,emissiveIntensity:.8,roughness:.35});
+      for(const z of [-.45,.45]) {
+        const light=new THREE.Mesh(new THREE.BoxGeometry(.08,.14,.24),tailLightMat);
+        light.position.set(-1.34,.66,z);
+        car.add(light);
+      }
+
       for(const x of [-.82,.82]) for(const z of [-.72,.72]) {
         const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.28,.28,.18,12),tireMat);
         wheel.rotation.x=Math.PI/2;
         wheel.position.set(x,.38,z);
         wheel.castShadow=true;
         car.add(wheel);
+        car.userData.wheels.push(wheel);
       }
       world.add(car);
       return car;
@@ -418,15 +455,22 @@
       }
 
       for(const car of cars) {
+        car.phase=(car.phase||0)+dt;
+        const cruise=car.speed*(.82+.18*Math.sin(car.phase*.55+car.lane));
+        const blend=1-Math.exp(-dt*3);
+        car.currentSpeed=THREE.MathUtils.lerp(car.currentSpeed||cruise,cruise,blend);
         if(car.axis==="x") {
-          car.mesh.position.x+=car.speed*car.direction*dt;
+          car.mesh.position.x+=car.currentSpeed*car.direction*dt;
           if(car.direction>0&&car.mesh.position.x>22)car.mesh.position.x=-22;
           if(car.direction<0&&car.mesh.position.x<-22)car.mesh.position.x=22;
         } else {
-          car.mesh.position.z+=car.speed*car.direction*dt;
+          car.mesh.position.z+=car.currentSpeed*car.direction*dt;
           if(car.direction>0&&car.mesh.position.z>22)car.mesh.position.z=-22;
           if(car.direction<0&&car.mesh.position.z<-22)car.mesh.position.z=22;
         }
+        car.mesh.userData.wheels.forEach(wheel=>{
+          wheel.rotation.z-=car.currentSpeed*dt*car.direction/0.28;
+        });
         if(car.mesh.position.distanceTo(player.position)<1.65) {
           score=Math.max(0,score-20);
           hud();
