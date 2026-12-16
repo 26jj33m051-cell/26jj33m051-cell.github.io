@@ -186,36 +186,25 @@
       return mesh;
     }
 
-    box(44,.08,8,mat.road,0,.02,0,false);
-    box(8,.08,44,mat.road,-13,.02,0,false);
-    box(8,.08,44,mat.road,13,.02,0,false);
-    box(44,.12,9,mat.pavement,0,.06,0,false);
-    box(44,.12,9,mat.pavement,0,.06,0,false);
+    box(44,.08,11,mat.road,0,.02,0,false);
+    box(44,.12,2,mat.pavement,0,.06,6,false);
+    box(44,.12,2,mat.pavement,0,.06,-6,false);
+    box(44,.16,.28,mat.curb,0,.09,5,false);
+    box(44,.16,.28,mat.curb,0,.09,-5,false);
 
-    box(44,.16,1.15,mat.curb,0,.09,4.6,false);
-    box(44,.16,1.15,mat.curb,0,.09,-4.6,false);
-    box(44,.16,1.15,mat.curb,0,.09,4.6,false);
-    box(44,.16,1.15,mat.curb,0,.09,-4.6,false);
-    box(1.15,.16,44,mat.curb,-17.4,.09,0,false);
-    box(1.15,.16,44,mat.curb,-8.6,.09,0,false);
-    box(1.15,.16,44,mat.curb,8.6,.09,0,false);
-    box(1.15,.16,44,mat.curb,17.4,.09,0,false);
-
-    for (let i=-20;i<=20;i+=3.2) {
-      box(.12,.03,1.55,mat.whiteLine,i,.12,-1.6,false);
-      box(.12,.03,1.55,mat.whiteLine,i,.12,1.6,false);
-      box(.12,.03,1.55,mat.line,i,.125,0,false);
-      box(1.55,.03,.12,mat.whiteLine,-14.6,.12,i,false);
-      box(1.55,.03,.12,mat.whiteLine,-11.4,.12,i,false);
-      box(1.55,.03,.12,mat.whiteLine,11.4,.12,i,false);
-      box(1.55,.03,.12,mat.whiteLine,14.6,.12,i,false);
+    for (let i=-20;i<=20;i+=4) {
+      box(.12,.03,2.0,mat.whiteLine,i,.12,-4.35,false);
+      box(.12,.03,2.0,mat.whiteLine,i,.12,4.35,false);
     }
+    for (let i=-20;i<=20;i+=3.2) {
+      box(.12,.03,1.25,mat.line,i,.125,-2.35,false);
+      box(.12,.03,1.25,mat.line,i,.125,2.35,false);
+    }
+    box(44,.045,.16,mat.line,0,.13,0,false);
 
     const seamMat=new THREE.MeshStandardMaterial({color:0x252d31,roughness:.95});
-    for(let i=-18;i<20;i+=5) {
-      box(.025,.025,7.8,seamMat,i,.14,0,false);
-      box(.025,.025,7.8,seamMat,i,.14,13,false);
-      box(.025,.025,7.8,seamMat,i,.14,-13,false);
+    for(let i=-20;i<20;i+=5) {
+      box(.025,.025,10.8,seamMat,i,.14,0,false);
     }
 
     function makePerson() {
@@ -300,19 +289,24 @@
     }
 
     const cars=[
-      {mesh:makeCar(0xe85b58),axis:"x",lane:-2.2,speed:5.2,direction:1},
-      {mesh:makeCar(0xf0c44e),axis:"x",lane:2.2,speed:4.2,direction:-1},
-      {mesh:makeCar(0x4e91d3),axis:"z",lane:-15.2,speed:4.8,direction:1},
-      {mesh:makeCar(0xe9ecef),axis:"z",lane:15.2,speed:5.6,direction:-1}
+      {mesh:makeCar(0xe85b58),axis:"x",lane:-3.75,speed:5.6,direction:1},
+      {mesh:makeCar(0xf0c44e),axis:"x",lane:-1.25,speed:4.8,direction:1},
+      {mesh:makeCar(0x4e91d3),axis:"x",lane:1.25,speed:5.2,direction:-1},
+      {mesh:makeCar(0xe9ecef),axis:"x",lane:3.75,speed:4.5,direction:-1},
+      {mesh:makeCar(0x63bda5),axis:"x",lane:-3.75,speed:4.2,direction:1},
+      {mesh:makeCar(0xb66bd1),axis:"x",lane:-1.25,speed:5.8,direction:1},
+      {mesh:makeCar(0x4f7d50),axis:"x",lane:1.25,speed:4.6,direction:-1},
+      {mesh:makeCar(0xf39a58),axis:"x",lane:3.75,speed:5.4,direction:-1}
     ];
-    cars[0].mesh.position.set(-18,.05,-2.2);
-    cars[1].mesh.position.set(18,.05,2.2);
-    cars[2].mesh.position.set(-15.2,.05,-18);
-    cars[3].mesh.position.set(15.2,.05,18);
-    cars[2].mesh.rotation.y=-Math.PI/2;
-    cars[3].mesh.rotation.y=Math.PI/2;
-    cars[0].mesh.rotation.y=Math.PI/2;
-    cars[1].mesh.rotation.y=-Math.PI/2;
+    cars[0].mesh.position.set(-20,.05,-3.75);
+    cars[1].mesh.position.set(-8,.05,-1.25);
+    cars[2].mesh.position.set(18,.05,1.25);
+    cars[3].mesh.position.set(7,.05,3.75);
+    cars[4].mesh.position.set(1,.05,-3.75);
+    cars[5].mesh.position.set(-15,.05,-1.25);
+    cars[6].mesh.position.set(-2,.05,1.25);
+    cars[7].mesh.position.set(20,.05,3.75);
+    cars.forEach(car=>{car.mesh.rotation.y=car.direction>0?0:Math.PI});
 
     const trashTypes = [
       { emoji:"bottle", color:0x55aee5 },
