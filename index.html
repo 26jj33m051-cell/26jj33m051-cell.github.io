@@ -100,7 +100,7 @@
       <div class="stats">
         <div class="stat"><small>점수</small><b id="score">0</b></div>
         <div class="stat"><small>수거</small><b id="trash">0 / 20</b></div>
-        <div class="stat"><small>남은 시간</small><b id="time">40</b></div>
+        <div class="stat"><small>남은 시간</small><b id="time">50</b></div>
       </div>
     </header>
   </div>
@@ -353,7 +353,7 @@
     }
 
     const keys={};
-    let running=false, score=0, collected=0, remaining=40, elapsed=0, timer=null, toastTimer=null;
+    let running=false, score=0, collected=0, remaining=50, elapsed=0, timer=null, toastTimer=null;
 
     function hud() {
       document.getElementById("score").textContent=score;
@@ -397,7 +397,7 @@
       document.getElementById("overlay").classList.remove("hidden");
     }
     function start() {
-      score=0;collected=0;remaining=40;elapsed=0;
+      score=0;collected=0;remaining=50;elapsed=0;
       player.position.set(0,.05,17);
       resetTrash();
       running=true;
