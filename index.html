@@ -196,71 +196,6 @@
       box(1.4,.03,.12,mat.line,13,.11,i,false);
     }
 
-    function makeBuilding(x,z,w,d,h,color) {
-      const group = new THREE.Group();
-      const wall = new THREE.MeshStandardMaterial({ color, roughness: .72, metalness: .03 });
-      const side = new THREE.MeshStandardMaterial({ color: new THREE.Color(color).multiplyScalar(.78), roughness: .78 });
-      const roof = new THREE.MeshStandardMaterial({ color: 0x718078, roughness: .8 });
-      const body = new THREE.Mesh(new THREE.BoxGeometry(w,h,d), [side,wall,wall,side,wall,wall]);
-      body.position.y = h/2;
-      body.castShadow = true;
-      body.receiveShadow = true;
-      group.add(body);
-
-      const top = new THREE.Mesh(new THREE.BoxGeometry(w+.35,.25,d+.35), roof);
-      top.position.y = h+.12;
-      top.castShadow = true;
-      group.add(top);
-
-      const windowMat = new THREE.MeshStandardMaterial({
-        color: 0xa9d8e8, roughness: .18, metalness: .18,
-        emissive: 0x18323a, emissiveIntensity: .15
-      });
-      for (let wy=1.8;wy<h-.6;wy+=2.2) {
-        for (let wx=-w/2+1.1;wx<w/2-.5;wx+=2.1) {
-          const win = new THREE.Mesh(new THREE.PlaneGeometry(.95,.95), windowMat);
-          win.position.set(wx,wy,d/2+.012);
-          group.add(win);
-          const backWin = win.clone();
-          backWin.position.z = -d/2-.012;
-          backWin.rotation.y = Math.PI;
-          group.add(backWin);
-        }
-      }
-      group.position.set(x,0,z);
-      world.add(group);
-      colliders.push({ x, z, w:w/2+.8, d:d/2+.8 });
-    }
-
-    makeBuilding(-13,-13,7,7,7,0xe1b78f);
-    makeBuilding(13,-13,7,7,9,0x91abc1);
-    makeBuilding(-13,13,7,7,8,0xb5b98f);
-    makeBuilding(13,13,7,7,6,0xc5a0bb);
-    makeBuilding(-20,-2,5,8,5,0xb8c39f);
-    makeBuilding(20,-2,5,8,6,0xd3a68f);
-
-    function makeTree(x,z) {
-      const group = new THREE.Group();
-      const trunk = new THREE.Mesh(
-        new THREE.CylinderGeometry(.25,.35,2.2,8),
-        new THREE.MeshStandardMaterial({ color:0x75563a, roughness:1 })
-      );
-      trunk.position.y = 1.1;
-      trunk.castShadow = true;
-      group.add(trunk);
-      const leaves = new THREE.Mesh(
-        new THREE.SphereGeometry(1.45,12,8),
-        new THREE.MeshStandardMaterial({ color:0x4e9655, roughness:.92 })
-      );
-      leaves.position.y = 2.9;
-      leaves.scale.y=.95;
-      leaves.castShadow=true;
-      group.add(leaves);
-      group.position.set(x,0,z);
-      world.add(group);
-    }
-    [[-5,-7],[5,-7],[-5,7],[5,7],[17,5],[-17,-5],[20,15],[-20,15]].forEach(p=>makeTree(p[0],p[1]));
-
     function makePerson() {
       const group = new THREE.Group();
       const skin = new THREE.MeshStandardMaterial({ color:0xf0c69f, roughness:.58 });
@@ -295,6 +230,53 @@
     player.position.set(0,.05,17);
     world.add(player);
 
+    function makeCar(color) {
+      const car = new THREE.Group();
+      const bodyMat = new THREE.MeshStandardMaterial({ color, roughness: .32, metalness: .35 });
+      const glassMat = new THREE.MeshStandardMaterial({ color:0x1d3b46, roughness:.12, metalness:.5 });
+      const tireMat = new THREE.MeshStandardMaterial({ color:0x15191b, roughness:.82 });
+
+      const body = new THREE.Mesh(new THREE.BoxGeometry(2.6,.65,1.45), bodyMat);
+      body.position.y=.65;
+      body.castShadow=true;
+      body.receiveShadow=true;
+      car.add(body);
+
+      const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.45,.62,1.32), glassMat);
+      cabin.position.set(-.15,1.18,0);
+      cabin.castShadow=true;
+      car.add(cabin);
+
+      const roof = new THREE.Mesh(new THREE.BoxGeometry(1.25,.08,1.25), bodyMat);
+      roof.position.set(-.15,1.52,0);
+      car.add(roof);
+
+      for(const x of [-.82,.82]) for(const z of [-.72,.72]) {
+        const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.28,.28,.18,12),tireMat);
+        wheel.rotation.x=Math.PI/2;
+        wheel.position.set(x,.38,z);
+        wheel.castShadow=true;
+        car.add(wheel);
+      }
+      world.add(car);
+      return car;
+    }
+
+    const cars=[
+      {mesh:makeCar(0xe85b58),axis:"x",lane:-2.2,speed:5.2,direction:1},
+      {mesh:makeCar(0xf0c44e),axis:"x",lane:2.2,speed:4.2,direction:-1},
+      {mesh:makeCar(0x4e91d3),axis:"z",lane:-15.2,speed:4.8,direction:1},
+      {mesh:makeCar(0xe9ecef),axis:"z",lane:15.2,speed:5.6,direction:-1}
+    ];
+    cars[0].mesh.position.set(-18,.05,-2.2);
+    cars[1].mesh.position.set(18,.05,2.2);
+    cars[2].mesh.position.set(-15.2,.05,-18);
+    cars[3].mesh.position.set(15.2,.05,18);
+    cars[2].mesh.rotation.y=-Math.PI/2;
+    cars[3].mesh.rotation.y=Math.PI/2;
+    cars[0].mesh.rotation.y=Math.PI/2;
+    cars[1].mesh.rotation.y=-Math.PI/2;
+
     const trashTypes = [
       { emoji:"bottle", color:0x55aee5 },
       { emoji:"cup", color:0xe6e6dc },
@@ -327,11 +309,6 @@
 
     function validPosition(x,z) {
       if (Math.abs(x)>20||Math.abs(z)>20) return false;
-      if (x> -6&&x<6&&z>-22&&z<22) return false;
-      if (z> -5&&z<5&&x>-22&&x<22) return false;
-      for (const c of colliders) {
-        if (Math.abs(x-c.x)<c.w && Math.abs(z-c.z)<c.d) return false;
-      }
       return true;
     }
 
@@ -367,7 +344,6 @@
       toastTimer=setTimeout(()=>el.classList.remove("show"),1200);
     }
     function blocked(x,z) {
-      for (const c of colliders) if (Math.abs(x-c.x)<c.w-.2&&Math.abs(z-c.z)<c.d-.2) return true;
       if (Math.abs(x)>20.7||Math.abs(z)>20.7) return true;
       return false;
     }
@@ -439,6 +415,24 @@
       for(const t of trash) {
         t.mesh.rotation.y+=dt*.8;
         t.mesh.position.y=.05+Math.sin(elapsed*3+t.mesh.position.x)*.08;
+      }
+
+      for(const car of cars) {
+        if(car.axis==="x") {
+          car.mesh.position.x+=car.speed*car.direction*dt;
+          if(car.direction>0&&car.mesh.position.x>22)car.mesh.position.x=-22;
+          if(car.direction<0&&car.mesh.position.x<-22)car.mesh.position.x=22;
+        } else {
+          car.mesh.position.z+=car.speed*car.direction*dt;
+          if(car.direction>0&&car.mesh.position.z>22)car.mesh.position.z=-22;
+          if(car.direction<0&&car.mesh.position.z<-22)car.mesh.position.z=22;
+        }
+        if(car.mesh.position.distanceTo(player.position)<1.65) {
+          score=Math.max(0,score-20);
+          hud();
+          player.position.set(0,.05,17);
+          say("조심하세요! 지나가는 차가 있어요");
+        }
       }
 
       const target=new THREE.Vector3(player.position.x,1.5,player.position.z+1);
